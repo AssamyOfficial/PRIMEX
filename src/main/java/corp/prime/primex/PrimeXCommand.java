@@ -26,7 +26,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
     private void send(CommandSender sender, String key, String target) {
         String prefix = plugin.getConfig().getString("settings.prefix", "");
         String body = plugin.getConfig().getString("messages." + key, "<red>Сообщение не найдено.")
-                .replace("%player%", target);
+                .replace("%player%", target).replace("%mode%", target);
         sender.sendMessage(mini.deserialize(prefix + " " + body));
     }
 
