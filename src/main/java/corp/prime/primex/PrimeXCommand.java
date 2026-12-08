@@ -48,7 +48,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
                 for (String line : plugin.getConfig().getStringList("messages.help")) sender.sendMessage(mini.deserialize(line));
             } else if (args[0].equalsIgnoreCase("version")) {
                 sender.sendMessage(mini.deserialize("<gradient:#00E5FF:#7C4DFF>PrimeX</gradient> <gray>v" + plugin.getDescription().getVersion()));
-            } else sender.sendMessage(mini.deserialize("<red>Использование: /px <help|version>"));
+            } else sender.sendMessage(mini.deserialize("<red>Использование: /px help|version"));
             return true;
         }
         switch (name) {
@@ -60,8 +60,12 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
                 } else {
                     if (!permit(sender, "primex.godmode.others")) return true;
                     Player p = find(sender, args[0]); if (p == null) return true;
-                    plugin.scheduler().run(p, () -> p.setInvulnerable(!p.isInvulnerable()));
-                    send(sender, "godmode-other-enabled", p.getName());
+                    plugin.scheduler().run(p, () -> {
+                        boolean enabled = !p.isInvulnerable();
+                        p.setInvulnerable(enabled);
+                        Runnable feedback = () -> send(sender, enabled ? "godmode-other-enabled" : "godmode-other-disabled", p.getName());
+                        if (sender instanceof Player staff) plugin.scheduler().run(staff, feedback); else feedback.run();
+                    });
                 }
             }
             case "heal" -> {
@@ -97,11 +101,11 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
                 if (!permit(sender, "primex.maim")) return true;
                 if (args.length == 0) { sender.sendMessage("Использование: /maim <player>"); return true; }
                 Player p = find(sender, args[0]);
-                if (p != null) {
+                if (p != null) plugin.scheduler().run(p, () -> {
                     send(sender, "maim-start", p.getName());
                     p.sendMessage(mini.deserialize(plugin.getConfig().getString("settings.prefix", "") + " " + plugin.getConfig().getString("messages.maim-victim", "")));
                     maim(p);
-                }
+                });
             }
             case "jesus" -> {
                 if (!permit(sender, "primex.jesus") || !playerOnly(sender)) return true;
