@@ -10,7 +10,6 @@ commands:
     description: PrimeX help and version
     usage: /px <help|version>
     aliases: [px]
-    permission: primex.admin
   godmode:
     description: Toggle invulnerability
     usage: /godmode [player]
