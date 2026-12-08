@@ -30,6 +30,13 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(mini.deserialize(prefix + " " + body));
     }
 
+    private void sendGameModeOther(CommandSender sender, String player, String mode) {
+        String prefix = plugin.getConfig().getString("settings.prefix", "");
+        String body = plugin.getConfig().getString("messages.gamemode-other", "<green>%player%: %mode%")
+                .replace("%player%", player).replace("%mode%", mode);
+        sender.sendMessage(mini.deserialize(prefix + " " + body));
+    }
+
     private void reply(CommandSender sender, Runnable action) {
         if (sender instanceof Player player) plugin.scheduler().run(player, action);
         else action.run();
@@ -214,7 +221,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
             GameMode selected = mode;
             plugin.scheduler().run(target, () -> {
                 target.setGameMode(selected);
-                reply(sender, () -> send(sender, "gamemode-other", target.getName() + "|" + gameModeName(selected)));
+                reply(sender, () -> sendGameModeOther(sender, target.getName(), gameModeName(selected)));
             });
             return;
         }
