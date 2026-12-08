@@ -81,18 +81,24 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
             case "kill" -> {
                 if (!permit(sender, "primex.kill")) return true;
                 if (args.length == 0) { sender.sendMessage("Использование: /kill <player>"); return true; }
-                Player p = find(sender, args[0]); if (p != null) plugin.scheduler().run(p, () -> p.setHealth(0.0));
+                Player p = find(sender, args[0]); if (p != null) {
+                    plugin.scheduler().run(p, () -> p.setHealth(0.0));
+                    send(sender, "killed", p.getName());
+                }
             }
             case "revive" -> {
                 if (!permit(sender, "primex.revive")) return true;
                 if (args.length == 0) { sender.sendMessage("Использование: /revive <player>"); return true; }
                 Player p = find(sender, args[0]);
-                if (p != null) plugin.scheduler().run(p, () -> {
-                    if (p.isDead()) {
-                        p.spigot().respawn();
-                        plugin.scheduler().runLater(p, () -> { if (p.isOnline() && !p.isDead()) heal(p); }, 2L);
-                    }
-                });
+                if (p != null) {
+                    plugin.scheduler().run(p, () -> {
+                        if (p.isDead()) {
+                            p.spigot().respawn();
+                            plugin.scheduler().runLater(p, () -> { if (p.isOnline() && !p.isDead()) heal(p); }, 2L);
+                        }
+                    });
+                    send(sender, "revived", p.getName());
+                }
             }
             case "die" -> {
                 if (!permit(sender, "primex.die") || !playerOnly(sender)) return true;
