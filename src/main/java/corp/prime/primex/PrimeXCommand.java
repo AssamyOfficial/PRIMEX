@@ -36,7 +36,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
     }
     private void heal(Player p) {
         if (p.isDead()) return;
-        double max = Objects.requireNonNull(p.getAttribute(Attribute.MAX_HEALTH)).getValue();
+        double max = Objects.requireNonNull(p.getAttribute(Attribute.GENERIC_MAX_HEALTH)).getValue();
         p.setHealth(max); p.setFoodLevel(20); p.setSaturation(20f);
         p.setFireTicks(0); p.setFallDistance(0f);
     }
