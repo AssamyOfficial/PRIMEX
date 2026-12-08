@@ -11,10 +11,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.*;
 
 public final class JesusListener implements Listener {
-    private static final Set<UUID> ACTIVE = new HashSet<>();
-    private static final Map<UUID, Float> ORIGINAL = new HashMap<>();
-    private static final Map<UUID, Location> FAKE_BLOCKS = new HashMap<>();
-    private static final Map<UUID, Long> LAST_BOOST = new HashMap<>();
+    private static final Set<UUID> ACTIVE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Float> ORIGINAL = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Location> FAKE_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_BOOST = new java.util.concurrent.ConcurrentHashMap<>();
     private final PrimeX plugin;
     public JesusListener(PrimeX plugin) { this.plugin = plugin; }
 
