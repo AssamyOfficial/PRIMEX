@@ -1,0 +1,53 @@
+name: PrimeX
+version: 1.0.0
+main: corp.prime.primex.PrimeX
+api-version: '1.20.6'
+folia-supported: true
+author: PrimeDev
+description: Universal utility commands for Paper and Folia
+commands:
+  primex:
+    description: PrimeX help and version
+    usage: /px <help|version>
+    aliases: [px]
+    permission: primex.admin
+  godmode:
+    description: Toggle invulnerability
+    usage: /godmode [player]
+    aliases: [god]
+    permission: primex.godmode
+  heal:
+    description: Restore health and hunger
+    usage: /heal [player]
+    permission: primex.heal
+  kill:
+    description: Kill a player
+    usage: /kill <player>
+    permission: primex.kill
+  revive:
+    description: Revive a dead player
+    usage: /revive <player>
+    permission: primex.revive
+  die:
+    description: Kill yourself
+    usage: /die
+    permission: primex.die
+  maim:
+    description: Beat a player until near death
+    usage: /maim <player>
+    permission: primex.maim
+  jesus:
+    description: Walk on water
+    usage: /jesus
+    permission: primex.jesus
+permissions:
+  primex.admin: {description: PrimeX administration, default: op}
+  primex.godmode: {description: Use godmode, default: op}
+  primex.godmode.others: {description: Toggle godmode for others, default: op}
+  primex.heal: {description: Heal yourself, default: op}
+  primex.heal.others: {description: Heal others, default: op}
+  primex.kill: {description: Kill players, default: op}
+  primex.revive: {description: Revive players, default: op}
+  primex.die: {description: Kill yourself, default: true}
+  primex.maim: {description: Maim players, default: op}
+  primex.jesus: {description: Walk on water, default: op}
