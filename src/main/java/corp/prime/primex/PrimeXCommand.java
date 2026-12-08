@@ -35,6 +35,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
         return p;
     }
     private void heal(Player p) {
+        if (p.isDead()) return;
         double max = Objects.requireNonNull(p.getAttribute(Attribute.MAX_HEALTH)).getValue();
         p.setHealth(max); p.setFoodLevel(20); p.setSaturation(20f);
         p.setFireTicks(0); p.setFallDistance(0f);
@@ -102,7 +103,8 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
                 if (args.length == 0) { sender.sendMessage("Использование: /maim <player>"); return true; }
                 Player p = find(sender, args[0]);
                 if (p != null) plugin.scheduler().run(p, () -> {
-                    send(sender, "maim-start", p.getName());
+                    Runnable feedback = () -> send(sender, "maim-start", p.getName());
+                    if (sender instanceof Player staff) plugin.scheduler().run(staff, feedback); else feedback.run();
                     p.sendMessage(mini.deserialize(plugin.getConfig().getString("settings.prefix", "") + " " + plugin.getConfig().getString("messages.maim-victim", "")));
                     maim(p);
                 });
