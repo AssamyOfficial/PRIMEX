@@ -91,7 +91,7 @@ messages:
     - "<#75DFFF>/time</#75DFFF> <dark_gray>—</dark_gray> <gray>время вашей текущей сессии"
     - "<#75DFFF>/uptime</#75DFFF> <dark_gray>—</dark_gray> <gray>время работы сервера"
     - "<#75DFFF>/uptime more</#75DFFF> <dark_gray>—</dark_gray> <gray>расширенная информация о сервере"
-    - "<#75DFFF>/vanish</#75DFFF> <dark_gray>—</dark_gray> <gray>переключить невидимость"
+    - "<#75DFFF>/vanish</#75DFFF> <dark_gray>—</dark_gray> <gray>переключить невидимость (алиас /v)"
     - "<#75DFFF>/godmode</#75DFFF> <dark_gray>—</dark_gray> <gray>переключить неуязвимость"
     - "<#75DFFF>/heal</#75DFFF> <dark_gray>—</dark_gray> <gray>восстановить здоровье и сытость"
     - "<#75DFFF>/fly</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить полёт"
