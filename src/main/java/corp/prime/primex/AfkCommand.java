@@ -30,13 +30,12 @@ public final class AfkCommand implements CommandExecutor {
             send(player, "afk-feature-disabled");
             return true;
         }
-        if (!player.hasPermission("primex.afk")) {
-            send(player, "no-permission");
-            return true;
-        }
-
         Object pafk = findPAfkService();
         if (pafk != null) {
+            if (!player.hasPermission("pafk.use")) {
+                send(player, "no-permission");
+                return true;
+            }
             boolean wasAfk = booleanCall(pafk, "isAfk", player);
             long combat = numberCall(pafk, "getCombatSecondsLeft", player);
             if (!wasAfk && combat > 0L) {
@@ -50,12 +49,16 @@ public final class AfkCommand implements CommandExecutor {
                 else send(player, "afk-feature-disabled");
                 return true;
             }
-            send(player, changed ? "afk-enabled" : "afk-disabled");
+            // P-AFK owns the transition message as well as the state.
             return true;
         }
 
         Object primeChatManager = findPrimeChatManager();
         if (primeChatManager != null) {
+            if (!player.hasPermission("primechat.afk")) {
+                send(player, "no-permission");
+                return true;
+            }
             boolean wasAfk = booleanCall(primeChatManager, "isAfk", player);
             long combat = numberCall(primeChatManager, "getCombatSecondsLeft", player);
             if (!wasAfk && combat > 0L) {
@@ -69,6 +72,10 @@ public final class AfkCommand implements CommandExecutor {
 
         if (localManager == null) {
             send(player, "afk-feature-disabled");
+            return true;
+        }
+        if (!player.hasPermission("primex.afk")) {
+            send(player, "no-permission");
             return true;
         }
         if (!localManager.isAfk(player)) {
