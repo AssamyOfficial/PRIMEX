@@ -14,6 +14,11 @@ public final class PrimeX extends JavaPlugin {
         saveDefaultConfig();
         scheduler = new PrimeScheduler(this);
 
+        AfkManager afkManager = new AfkManager(this);
+        getServer().getPluginManager().registerEvents(afkManager, this);
+        PluginCommand afkCommand = Objects.requireNonNull(getCommand("afk"), "Missing command: afk");
+        afkCommand.setExecutor(new AfkCommand(this, afkManager));
+
         PrimeXCommand handler = new PrimeXCommand(this);
         for (String name : new String[]{
                 "primex", "godmode", "heal", "kill", "revive", "die", "maim", "jesus",
