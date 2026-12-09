@@ -103,8 +103,13 @@ public final class AfkManager implements Listener {
     }
 
     public void send(Player player, String key) {
+        send(player, key, -1L);
+    }
+
+    public void send(Player player, String key, long seconds) {
         String prefix = plugin.getConfig().getString("settings.prefix", "");
         String message = plugin.getConfig().getString("messages." + key, "<gray>Сообщение не найдено.");
+        if (seconds >= 0L) message = message.replace("%seconds%", String.valueOf(seconds));
         player.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(prefix + " " + message));
     }
 }
