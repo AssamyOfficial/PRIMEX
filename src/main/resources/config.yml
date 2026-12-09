@@ -27,6 +27,9 @@ settings:
     block-chat: true
     suppress-join-quit: true
     essentialsx-sync: true
+    discordsrv-sync: true
+    dynmap-sync: true
+    squaremap-sync: true
 
 messages:
   no-permission: "<red>Недостаточно прав для выполнения этой команды."
