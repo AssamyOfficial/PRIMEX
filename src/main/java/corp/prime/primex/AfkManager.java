@@ -97,6 +97,11 @@ public final class AfkManager implements Listener {
         plugin.scheduler().run(player, () -> send(player, "afk-disabled"));
     }
 
+    public void sendConsole(org.bukkit.command.CommandSender sender) {
+        sender.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                .deserialize(plugin.getConfig().getString("messages.players-only", "<red>Эту команду может выполнить только игрок.")));
+    }
+
     public void send(Player player, String key) {
         String prefix = plugin.getConfig().getString("settings.prefix", "");
         String message = plugin.getConfig().getString("messages." + key, "<gray>Сообщение не найдено.");
