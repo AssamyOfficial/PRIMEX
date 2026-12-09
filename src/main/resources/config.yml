@@ -12,14 +12,15 @@ settings:
     enabled: true
     god-mode:
       enabled: false
-    combat-tag-seconds: 10
+    combat-tag-seconds: 15
 
 messages:
   no-permission: "<red>Недостаточно прав для выполнения этой команды."
   players-only: "<red>Эту команду может выполнить только игрок."
   afk-enabled: "<aqua>Вы отошли от клавиатуры."
   afk-disabled: "<green>Вы снова активны."
-  afk-combat: "<red>Нельзя уйти в AFK во время боя. Подождите окончания боевого таймера."
+  afk-combat: "<red>Нельзя уйти в AFK во время боя. Осталось <white>%seconds%</white> сек."
+  afk-feature-disabled: "<red>AFK временно отключён на сервере."
   player-not-found: "<red>Игрок не найден или сейчас не в сети."
   px-usage: "<gray>Использование: <aqua>/px help</aqua> или <aqua>/px version</aqua>."
   usage-gm: "<gray>Использование: <aqua>/gm 0|1|2|3 [игрок]</aqua>."
