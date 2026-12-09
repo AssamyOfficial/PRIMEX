@@ -12,6 +12,10 @@ commands:
     usage: /px <help|version>
     aliases: [px]
     permission: primex.admin
+  afk:
+    description: Toggle AFK status
+    usage: /afk
+    permission: primex.afk
   godmode:
     description: Toggle invulnerability
     usage: /godmode [player]
@@ -57,6 +61,9 @@ permissions:
   primex.admin:
     description: Access PrimeX help and version
     default: op
+  primex.afk:
+    description: Use AFK status
+    default: true
   primex.godmode:
     description: Use godmode
     default: op
