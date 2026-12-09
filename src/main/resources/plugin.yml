@@ -1,10 +1,14 @@
 name: PrimeX
-version: 1.0.1
+version: 1.0.2
 main: corp.prime.primex.PrimeX
 api-version: '1.20.6'
 folia-supported: true
 author: PrimeDev
 description: Universal utility commands for Paper and Folia
+
+softdepend:
+  - P-AFK
+  - PrimeChat
 
 commands:
   primex:
@@ -13,7 +17,7 @@ commands:
     aliases: [px]
     permission: primex.admin
   afk:
-    description: Toggle AFK status
+    description: Toggle AFK status (delegates to the active AFK provider)
     usage: /afk
     permission: primex.afk
   godmode:
