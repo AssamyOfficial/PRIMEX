@@ -48,7 +48,7 @@ public final class VanishManager implements Listener {
             if (viewer.getUniqueId().equals(player.getUniqueId())) continue;
             plugin.scheduler().run(viewer, () -> {
                 if (!viewer.isOnline()) return;
-                if (value && !viewer.hasPermission("primex.vanish.see")) {
+                if (value && !viewer.hasPermission(seePermission())) {
                     viewer.hidePlayer(plugin, player);
                 } else {
                     viewer.showPlayer(plugin, player);
@@ -63,6 +63,10 @@ public final class VanishManager implements Listener {
                         value ? "<green>Вы стали невидимы." : "<yellow>Вы снова видимы.")));
     }
 
+    private String seePermission() {
+        return plugin.getConfig().getString("settings.vanish.see-permission", "primex.vanish.see");
+    }
+
     private void syncIntegrations(Player player, boolean value) {
         syncEssentials(player, value);
         syncDynmap(player, value);
@@ -71,8 +75,8 @@ public final class VanishManager implements Listener {
     }
 
     private void syncDiscordSrv(Player player, boolean value) {
-        if (!plugin.getConfig().getBoolean("settings.vanish.discordsrv-sync", true)
-                || !Bukkit.getPluginManager().isPluginEnabled("DiscordSRV")) return;
+        if (!Bukkit.getPluginManager().isPluginEnabled("DiscordSRV")) return;
+        if (value && !plugin.getConfig().getBoolean("settings.vanish.discordsrv-sync", true)) return;
         PermissionAttachment old = discordAttachments.remove(player.getUniqueId());
         if (old != null) old.remove();
         if (!value) return;
@@ -83,8 +87,8 @@ public final class VanishManager implements Listener {
     }
 
     private void syncDynmap(Player player, boolean value) {
-        if (!plugin.getConfig().getBoolean("settings.vanish.dynmap-sync", true)
-                || !Bukkit.getPluginManager().isPluginEnabled("dynmap")) return;
+        if (!Bukkit.getPluginManager().isPluginEnabled("dynmap")) return;
+        if (value && !plugin.getConfig().getBoolean("settings.vanish.dynmap-sync", true)) return;
         try {
             Plugin dynmap = Bukkit.getPluginManager().getPlugin("dynmap");
             Method assertion = dynmap.getClass().getMethod("assertPlayerInvisibility", Player.class, boolean.class, Plugin.class);
@@ -102,15 +106,13 @@ public final class VanishManager implements Listener {
         }
     }
 
-
     private void syncSquaremap(Player player, boolean value) {
-        if (!plugin.getConfig().getBoolean("settings.vanish.squaremap-sync", true)
-                || !Bukkit.getPluginManager().isPluginEnabled("squaremap")) return;
+        if (!Bukkit.getPluginManager().isPluginEnabled("squaremap")) return;
+        if (value && !plugin.getConfig().getBoolean("settings.vanish.squaremap-sync", true)) return;
         try {
             Class<?> apiClass = Class.forName("xyz.jpenilla.squaremap.api.Squaremap");
-            Object squaremap = Bukkit.getServicesManager().getRegistration(apiClass) == null
-                    ? null
-                    : Bukkit.getServicesManager().getRegistration(apiClass).getProvider();
+            var registration = Bukkit.getServicesManager().getRegistration(apiClass);
+            Object squaremap = registration == null ? null : registration.getProvider();
             if (squaremap == null) {
                 Method load = Bukkit.getServicesManager().getClass().getMethod("load", Class.class);
                 squaremap = load.invoke(Bukkit.getServicesManager(), apiClass);
@@ -125,8 +127,8 @@ public final class VanishManager implements Listener {
     }
 
     private void syncEssentials(Player player, boolean value) {
-        if (!plugin.getConfig().getBoolean("settings.vanish.essentialsx-sync", true)
-                || !Bukkit.getPluginManager().isPluginEnabled("Essentials")) return;
+        if (!Bukkit.getPluginManager().isPluginEnabled("Essentials")) return;
+        if (value && !plugin.getConfig().getBoolean("settings.vanish.essentialsx-sync", true)) return;
         try {
             Object essentials = Bukkit.getPluginManager().getPlugin("Essentials");
             Method getUser = essentials.getClass().getMethod("getUser", UUID.class);
@@ -139,7 +141,7 @@ public final class VanishManager implements Listener {
     }
 
     private void hideExistingVanished(Player viewer) {
-        if (viewer.hasPermission("primex.vanish.see")) return;
+        if (viewer.hasPermission(seePermission())) return;
         for (Player hidden : Bukkit.getOnlinePlayers()) {
             if (isVanished(hidden) && !hidden.getUniqueId().equals(viewer.getUniqueId())) {
                 viewer.hidePlayer(plugin, hidden);
@@ -157,7 +159,7 @@ public final class VanishManager implements Listener {
         if (isVanished(joining)) {
             syncIntegrations(joining, true);
             for (Player viewer : Bukkit.getOnlinePlayers()) {
-                if (!viewer.getUniqueId().equals(joining.getUniqueId()) && !viewer.hasPermission("primex.vanish.see")) {
+                if (!viewer.getUniqueId().equals(joining.getUniqueId()) && !viewer.hasPermission(seePermission())) {
                     plugin.scheduler().run(viewer, () -> viewer.hidePlayer(plugin, joining));
                 }
             }
