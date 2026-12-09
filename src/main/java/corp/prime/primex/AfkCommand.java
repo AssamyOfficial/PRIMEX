@@ -20,6 +20,10 @@ public final class AfkCommand implements CommandExecutor {
             manager.sendConsole(sender);
             return true;
         }
+        if (!plugin.getConfig().getBoolean("settings.afk.enabled", true)) {
+            manager.send(player, "afk-feature-disabled");
+            return true;
+        }
         if (!player.hasPermission("primex.afk")) {
             manager.send(player, "no-permission");
             return true;
@@ -27,7 +31,7 @@ public final class AfkCommand implements CommandExecutor {
         if (!manager.isAfk(player)) {
             long seconds = manager.getCombatSecondsLeft(player);
             if (seconds > 0L) {
-                manager.send(player, "afk-combat");
+                manager.send(player, "afk-combat", seconds);
                 return true;
             }
         }
