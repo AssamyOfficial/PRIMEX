@@ -1,6 +1,8 @@
 package corp.prime.primex;
 
-import net.kyori.adventure.text.minimessage.MiniMessage;\nimport java.lang.management.ManagementFactory;\nimport java.time.Duration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import java.lang.management.ManagementFactory;
+import java.time.Duration;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
@@ -95,7 +97,13 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
         }
 
         switch (name) {
-            case "fly" -> handleFly(sender, args);\n            case "time" -> handleTime(sender);\n            case "uptime" -> handleUptime(sender, args);\n            case "vanish" -> {\n                if (!permit(sender, "primex.vanish") || !playerOnly(sender)) return true;\n                plugin.vanishManager().toggle((Player) sender);\n            }
+            case "fly" -> handleFly(sender, args);
+            case "time" -> handleTime(sender);
+            case "uptime" -> handleUptime(sender, args);
+            case "vanish" -> {
+                if (!permit(sender, "primex.vanish") || !playerOnly(sender)) return true;
+                plugin.vanishManager().toggle((Player) sender);
+            }
             case "godmode" -> {
                 if (args.length == 0) {
                     if (!permit(sender, "primex.godmode") || !playerOnly(sender)) return true;
@@ -351,7 +359,8 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         String name = command.getName().toLowerCase(Locale.ROOT);
-        if (name.equals("primex") && args.length == 1) return List.of("help", "version");\n        if (name.equals("uptime") && args.length == 1) return List.of("more").stream().filter(value -> value.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        if (name.equals("primex") && args.length == 1) return List.of("help", "version");
+        if (name.equals("uptime") && args.length == 1) return List.of("more").stream().filter(value -> value.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (name.equals("gm") && args.length == 1) return List.of("0", "1", "2", "3", "survival", "creative", "adventure", "spectator")
                 .stream().filter(value -> value.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (Set.of("gm", "gmc", "gms", "gma", "gmsp", "fly", "godmode", "heal", "kill", "revive", "maim").contains(name)) {
