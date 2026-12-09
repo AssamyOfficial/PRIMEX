@@ -216,7 +216,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
             if (!permit(sender, "primex.uptime.more")) return;
             Runtime runtime = Runtime.getRuntime();
             long used = runtime.totalMemory() - runtime.freeMemory();
-            String[] lines = plugin.getConfig().getStringList("messages.uptime-more");
+            List<String> lines = plugin.getConfig().getStringList("messages.uptime-more");
             if (lines.isEmpty()) {
                 lines = List.of(
                         "<#75DFFF><bold>ИНФОРМАЦИЯ О СЕРВЕРЕ</bold>",
