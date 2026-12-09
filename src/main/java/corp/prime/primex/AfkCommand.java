@@ -38,7 +38,7 @@ public final class AfkCommand implements CommandExecutor {
             }
             boolean wasAfk = booleanCall(pafk, "isAfk", player);
             long combat = numberCall(pafk, "getCombatSecondsLeft", player);
-            if (!wasAfk && combat > 0L) {
+            if (!wasAfk && combat > 0L && !player.hasPermission("pafk.bypass.combat")) {
                 send(player, "afk-combat", combat);
                 return true;
             }
