@@ -53,7 +53,6 @@ public final class AfkCommand implements CommandExecutor {
             return true;
         }
 
-        Object primeChatManager = findPrimeChatManager();
         if (primeChatManager != null) {
             if (!player.hasPermission("primechat.afk")) {
                 send(player, "no-permission");
