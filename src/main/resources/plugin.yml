@@ -1,5 +1,5 @@
 name: PrimeX
-version: 1.0.3
+version: 1.1.0
 main: corp.prime.primex.PrimeX
 api-version: '1.20.6'
 folia-supported: true
@@ -9,6 +9,10 @@ description: Universal utility commands for Paper and Folia
 softdepend:
   - P-AFK
   - PrimeChat
+  - Essentials
+  - DiscordSRV
+  - dynmap
+  - squaremap
 
 commands:
   primex:
@@ -59,6 +63,16 @@ commands:
   fly:
     description: Toggle flight
     usage: /fly [player]
+  time:
+    description: Show your current session duration
+    usage: /time
+  uptime:
+    description: Show server uptime and server information
+    usage: /uptime [more]
+  vanish:
+    description: Toggle vanish mode
+    usage: /vanish
+    aliases: [v]
 
 permissions:
   primex.admin:
@@ -105,4 +119,19 @@ permissions:
     default: op
   primex.fly.others:
     description: Toggle flight for other players
+    default: op
+  primex.time:
+    description: View your current session duration
+    default: true
+  primex.uptime:
+    description: View server uptime
+    default: true
+  primex.uptime.more:
+    description: View extended server information
+    default: op
+  primex.vanish:
+    description: Toggle vanish mode
+    default: op
+  primex.vanish.see:
+    description: See vanished players
     default: op

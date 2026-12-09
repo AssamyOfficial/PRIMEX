@@ -9,11 +9,19 @@ import java.util.Objects;
 
 public final class PrimeX extends JavaPlugin {
     private PrimeScheduler scheduler;
+    private SessionTracker sessionTracker;
+    private VanishManager vanishManager;
+    private final net.kyori.adventure.text.minimessage.MiniMessage mini = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         scheduler = new PrimeScheduler(this);
+        sessionTracker = new SessionTracker();
+        vanishManager = new VanishManager(this);
+        getServer().getPluginManager().registerEvents(sessionTracker, this);
+        getServer().getPluginManager().registerEvents(vanishManager, this);
+        Bukkit.getOnlinePlayers().forEach(sessionTracker::start);
 
         boolean externalAfkProvider = Bukkit.getPluginManager().isPluginEnabled("P-AFK")
                 || Bukkit.getPluginManager().isPluginEnabled("PrimeChat");
@@ -33,7 +41,7 @@ public final class PrimeX extends JavaPlugin {
         PrimeXCommand handler = new PrimeXCommand(this);
         for (String name : new String[]{
                 "primex", "godmode", "heal", "kill", "revive", "die", "maim", "jesus",
-                "gm", "gmc", "gms", "gma", "gmsp", "fly"
+                "gm", "gmc", "gms", "gma", "gmsp", "fly", "time", "uptime", "vanish"
         }) {
             PluginCommand command = Objects.requireNonNull(getCommand(name), "Missing command: " + name);
             command.setExecutor(handler);
@@ -44,5 +52,13 @@ public final class PrimeX extends JavaPlugin {
         getLogger().info("PrimeX " + getDescription().getVersion() + " enabled.");
     }
 
+    @Override
+    public void onDisable() {
+        if (vanishManager != null) vanishManager.disable();
+    }
+
     public PrimeScheduler scheduler() { return scheduler; }
+    public SessionTracker sessionTracker() { return sessionTracker; }
+    public VanishManager vanishManager() { return vanishManager; }
+    public net.kyori.adventure.text.minimessage.MiniMessage miniMessage() { return mini; }
 }

@@ -1,6 +1,8 @@
 package corp.prime.primex;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import java.lang.management.ManagementFactory;
+import java.time.Duration;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
@@ -96,6 +98,12 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
 
         switch (name) {
             case "fly" -> handleFly(sender, args);
+            case "time" -> handleTime(sender);
+            case "uptime" -> handleUptime(sender, args);
+            case "vanish" -> {
+                if (!permit(sender, "primex.vanish") || !playerOnly(sender)) return true;
+                plugin.vanishManager().toggle((Player) sender);
+            }
             case "godmode" -> {
                 if (args.length == 0) {
                     if (!permit(sender, "primex.godmode") || !playerOnly(sender)) return true;
@@ -188,6 +196,69 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
             }
         }
         return true;
+    }
+
+
+    private void handleTime(CommandSender sender) {
+        if (!permit(sender, "primex.time") || !playerOnly(sender)) return;
+        Duration duration = plugin.sessionTracker().elapsed((Player) sender);
+        String body = plugin.getConfig().getString("messages.time",
+                "<gray>Текущая сессия: <white>%time%</white>.");
+        sender.sendMessage(mini.deserialize(plugin.getConfig().getString("settings.prefix", "") + " "
+                + body.replace("%time%", formatDuration(duration))));
+    }
+
+    private void handleUptime(CommandSender sender, String[] args) {
+        if (!permit(sender, "primex.uptime")) return;
+        long uptimeMillis = ManagementFactory.getRuntimeMXBean().getUptime();
+        String formatted = formatDuration(Duration.ofMillis(uptimeMillis));
+        if (args.length > 0 && args[0].equalsIgnoreCase("more")) {
+            if (!permit(sender, "primex.uptime.more")) return;
+            Runtime runtime = Runtime.getRuntime();
+            long used = runtime.totalMemory() - runtime.freeMemory();
+            List<String> lines = plugin.getConfig().getStringList("messages.uptime-more");
+            if (lines.isEmpty()) {
+                lines = List.of(
+                        "<#75DFFF><bold>ИНФОРМАЦИЯ О СЕРВЕРЕ</bold>",
+                        "<gray>Аптайм: <white>%uptime%</white>",
+                        "<gray>Ядро: <white>%server%</white>",
+                        "<gray>Версия Minecraft: <white>%minecraft%</white>",
+                        "<gray>Игроки: <white>%online%/%max%</white>",
+                        "<gray>Миры: <white>%worlds%</white>",
+                        "<gray>Java: <white>%java%</white>",
+                        "<gray>Память: <white>%used% / %max-memory% MB</white>"
+                );
+            }
+            for (String line : lines) {
+                sender.sendMessage(mini.deserialize(plugin.getConfig().getString("settings.prefix", "") + " "
+                        + line.replace("%uptime%", formatted)
+                        .replace("%server%", Bukkit.getName())
+                        .replace("%minecraft%", Bukkit.getMinecraftVersion())
+                        .replace("%online%", String.valueOf(Bukkit.getOnlinePlayers().size()))
+                        .replace("%max%", String.valueOf(Bukkit.getMaxPlayers()))
+                        .replace("%worlds%", String.valueOf(Bukkit.getWorlds().size()))
+                        .replace("%java%", System.getProperty("java.version"))
+                        .replace("%used%", String.valueOf(used / 1024 / 1024))
+                        .replace("%max-memory%", String.valueOf(runtime.maxMemory() / 1024 / 1024))));
+            }
+            return;
+        }
+        String body = plugin.getConfig().getString("messages.uptime",
+                "<gray>Сервер работает: <white>%uptime%</white>.");
+        sender.sendMessage(mini.deserialize(plugin.getConfig().getString("settings.prefix", "") + " "
+                + body.replace("%uptime%", formatted)));
+    }
+
+    private String formatDuration(Duration duration) {
+        long seconds = Math.max(0L, duration.getSeconds());
+        long days = seconds / 86400;
+        long hours = (seconds % 86400) / 3600;
+        long minutes = (seconds % 3600) / 60;
+        long remaining = seconds % 60;
+        if (days > 0) return days + " д. " + hours + " ч. " + minutes + " мин.";
+        if (hours > 0) return hours + " ч. " + minutes + " мин. " + remaining + " сек.";
+        if (minutes > 0) return minutes + " мин. " + remaining + " сек.";
+        return remaining + " сек.";
     }
 
     private void handleGameMode(CommandSender sender, String command, String[] args) {
@@ -289,6 +360,7 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         String name = command.getName().toLowerCase(Locale.ROOT);
         if (name.equals("primex") && args.length == 1) return List.of("help", "version");
+        if (name.equals("uptime") && args.length == 1) return List.of("more").stream().filter(value -> value.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (name.equals("gm") && args.length == 1) return List.of("0", "1", "2", "3", "survival", "creative", "adventure", "spectator")
                 .stream().filter(value -> value.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         if (Set.of("gm", "gmc", "gms", "gma", "gmsp", "fly", "godmode", "heal", "kill", "revive", "maim").contains(name)) {

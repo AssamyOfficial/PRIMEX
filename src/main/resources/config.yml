@@ -20,6 +20,20 @@ settings:
     god-mode:
       enabled: false
     combat-tag-seconds: 15
+  vanish:
+    enabled: true
+    # Permission node that allows staff to see vanished players.
+    see-permission: "primex.vanish.see"
+    # Each Vanish feature can be enabled or disabled independently.
+    disable-pickup: true
+    ignore-mob-target: true
+    block-chat: true
+    suppress-join-quit: true
+    # Optional plugin integrations; each integration is independent.
+    essentialsx-sync: true
+    discordsrv-sync: true
+    dynmap-sync: true
+    squaremap-sync: true
 
 messages:
   no-permission: "<red>Недостаточно прав для выполнения этой команды."
@@ -55,6 +69,21 @@ messages:
   fly-disabled: "<yellow>✈ Полёт выключен."
   fly-other-enabled: "<green>Полёт включён игроку <white>%player%</white>."
   fly-other-disabled: "<yellow>Полёт выключен игроку <white>%player%</white>."
+  time: "<gray>Ваша текущая сессия на сервере: <white>%time%</white>."
+  uptime: "<gray>Сервер работает: <white>%uptime%</white>."
+  vanish-enabled: "<green>Вы стали невидимы."
+  vanish-disabled: "<yellow>Вы снова видимы."
+  vanish-chat-blocked: "<yellow>Сообщение не отправлено: вы находитесь в режиме невидимости."
+
+  uptime-more:
+    - "<#75DFFF><bold>ИНФОРМАЦИЯ О СЕРВЕРЕ</bold>"
+    - "<gray>Аптайм: <white>%uptime%</white>"
+    - "<gray>Ядро: <white>%server%</white>"
+    - "<gray>Версия Minecraft: <white>%minecraft%</white>"
+    - "<gray>Игроки: <white>%online%/%max%</white>"
+    - "<gray>Миры: <white>%worlds%</white>"
+    - "<gray>Java: <white>%java%</white>"
+    - "<gray>Память: <white>%used% / %max-memory% MB</white>"
 
   help:
     - "<dark_gray><strikethrough>                                        </strikethrough>"
@@ -63,6 +92,10 @@ messages:
     - ""
     - "<aqua><bold>ПЕРСОНАЛЬНЫЕ КОМАНДЫ</bold>"
     - "<#75DFFF>/afk</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить AFK"
+    - "<#75DFFF>/time</#75DFFF> <dark_gray>—</dark_gray> <gray>время вашей текущей сессии"
+    - "<#75DFFF>/uptime</#75DFFF> <dark_gray>—</dark_gray> <gray>время работы сервера"
+    - "<#75DFFF>/uptime more</#75DFFF> <dark_gray>—</dark_gray> <gray>расширенная информация о сервере"
+    - "<#75DFFF>/vanish</#75DFFF> <dark_gray>—</dark_gray> <gray>переключить невидимость (алиас /v)"
     - "<#75DFFF>/godmode</#75DFFF> <dark_gray>—</dark_gray> <gray>переключить неуязвимость"
     - "<#75DFFF>/heal</#75DFFF> <dark_gray>—</dark_gray> <gray>восстановить здоровье и сытость"
     - "<#75DFFF>/fly</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить полёт"
