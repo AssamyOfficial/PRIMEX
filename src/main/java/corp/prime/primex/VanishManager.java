@@ -66,6 +66,7 @@ public final class VanishManager implements Listener {
     private void syncIntegrations(Player player, boolean value) {
         syncEssentials(player, value);
         syncDynmap(player, value);
+        syncSquaremap(player, value);
         syncDiscordSrv(player, value);
     }
 
