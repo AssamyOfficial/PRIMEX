@@ -3,7 +3,9 @@ package corp.prime.primex;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;\nimport org.bukkit.plugin.Plugin;\nimport org.bukkit.permissions.PermissionAttachment;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -19,7 +21,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class VanishManager implements Listener {
     private final PrimeX plugin;
-    private final Set<UUID> vanished = ConcurrentHashMap.newKeySet();\n    private final java.util.Map<UUID, PermissionAttachment> discordAttachments = new ConcurrentHashMap<>();
+    private final Set<UUID> vanished = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<UUID, PermissionAttachment> discordAttachments = new ConcurrentHashMap<>();
 
     public VanishManager(PrimeX plugin) {
         this.plugin = plugin;
@@ -62,7 +65,43 @@ public final class VanishManager implements Listener {
                         value ? "<green>Вы стали невидимы." : "<yellow>Вы снова видимы.")));
     }
 
-    private void syncIntegrations(Player player, boolean value) {\n        syncEssentials(player, value);\n        syncDynmap(player, value);\n        syncDiscordSrv(player, value);\n    }\n\n    private void syncDiscordSrv(Player player, boolean value) {\n        if (!Bukkit.getPluginManager().isPluginEnabled("DiscordSRV")) return;\n        PermissionAttachment old = discordAttachments.remove(player.getUniqueId());\n        if (old != null) old.remove();\n        if (!value) return;\n        PermissionAttachment attachment = player.addAttachment(plugin);\n        attachment.setPermission("discordsrv.silentjoin", true);\n        attachment.setPermission("discordsrv.silentquit", true);\n        discordAttachments.put(player.getUniqueId(), attachment);\n    }\n\n    private void syncDynmap(Player player, boolean value) {\n        if (!Bukkit.getPluginManager().isPluginEnabled("dynmap")) return;\n        try {\n            Plugin dynmap = Bukkit.getPluginManager().getPlugin("dynmap");\n            Method assertion = dynmap.getClass().getMethod("assertPlayerInvisibility", Player.class, boolean.class, Plugin.class);\n            assertion.invoke(dynmap, player, value, plugin);\n        } catch (NoSuchMethodException ignored) {\n            try {\n                Plugin dynmap = Bukkit.getPluginManager().getPlugin("dynmap");\n                Method visibility = dynmap.getClass().getMethod("setPlayerVisiblity", Player.class, boolean.class);\n                visibility.invoke(dynmap, player, !value);\n            } catch (ReflectiveOperationException | RuntimeException exception) {\n                plugin.getLogger().fine("Dynmap visibility integration unavailable: " + exception.getMessage());\n            }\n        } catch (ReflectiveOperationException | RuntimeException exception) {\n            plugin.getLogger().fine("Dynmap visibility integration unavailable: " + exception.getMessage());\n        }\n    }\n\n    private void syncEssentials(Player player, boolean value) {
+    private void syncIntegrations(Player player, boolean value) {
+        syncEssentials(player, value);
+        syncDynmap(player, value);
+        syncDiscordSrv(player, value);
+    }
+
+    private void syncDiscordSrv(Player player, boolean value) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("DiscordSRV")) return;
+        PermissionAttachment old = discordAttachments.remove(player.getUniqueId());
+        if (old != null) old.remove();
+        if (!value) return;
+        PermissionAttachment attachment = player.addAttachment(plugin);
+        attachment.setPermission("discordsrv.silentjoin", true);
+        attachment.setPermission("discordsrv.silentquit", true);
+        discordAttachments.put(player.getUniqueId(), attachment);
+    }
+
+    private void syncDynmap(Player player, boolean value) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("dynmap")) return;
+        try {
+            Plugin dynmap = Bukkit.getPluginManager().getPlugin("dynmap");
+            Method assertion = dynmap.getClass().getMethod("assertPlayerInvisibility", Player.class, boolean.class, Plugin.class);
+            assertion.invoke(dynmap, player, value, plugin);
+        } catch (NoSuchMethodException ignored) {
+            try {
+                Plugin dynmap = Bukkit.getPluginManager().getPlugin("dynmap");
+                Method visibility = dynmap.getClass().getMethod("setPlayerVisiblity", Player.class, boolean.class);
+                visibility.invoke(dynmap, player, !value);
+            } catch (ReflectiveOperationException | RuntimeException exception) {
+                plugin.getLogger().fine("Dynmap visibility integration unavailable: " + exception.getMessage());
+            }
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            plugin.getLogger().fine("Dynmap visibility integration unavailable: " + exception.getMessage());
+        }
+    }
+
+    private void syncEssentials(Player player, boolean value) {
         if (!Bukkit.getPluginManager().isPluginEnabled("Essentials")) return;
         try {
             Object essentials = Bukkit.getPluginManager().getPlugin("Essentials");
@@ -146,7 +185,9 @@ public final class VanishManager implements Listener {
             }
             if (isVanished(hidden)) syncIntegrations(hidden, false);
         }
-        for (PermissionAttachment attachment : discordAttachments.values()) attachment.remove();\n        discordAttachments.clear();\n        vanished.clear();
+        for (PermissionAttachment attachment : discordAttachments.values()) attachment.remove();
+        discordAttachments.clear();
+        vanished.clear();
     }
 
     private String prefix() {
