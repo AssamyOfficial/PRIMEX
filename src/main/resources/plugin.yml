@@ -1,5 +1,5 @@
 name: PrimeX
-version: 1.0.2
+version: 1.0.3
 main: corp.prime.primex.PrimeX
 api-version: '1.20.6'
 folia-supported: true
@@ -19,7 +19,6 @@ commands:
   afk:
     description: Toggle AFK status (delegates to the active AFK provider)
     usage: /afk
-    permission: primex.afk
   godmode:
     description: Toggle invulnerability
     usage: /godmode [player]

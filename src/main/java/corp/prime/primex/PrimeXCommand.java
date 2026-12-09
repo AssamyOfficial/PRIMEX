@@ -81,7 +81,8 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(mini.deserialize(line));
                 }
             } else if (args[0].equalsIgnoreCase("version")) {
-                sender.sendMessage(mini.deserialize("<gradient:#35D6FF:#788BFF><bold>PrimeX</bold></gradient> <dark_gray>•</dark_gray> <gray>v" + plugin.getDescription().getVersion()));
+                String title = plugin.getConfig().getString("branding.title", "<#75DFFF><bold>PRIMEX</bold></#75DFFF>");
+                sender.sendMessage(mini.deserialize(title + " <dark_gray>•</dark_gray> <gray>v" + plugin.getDescription().getVersion()));
             } else {
                 send(sender, "px-usage");
             }

@@ -18,19 +18,17 @@ public final class PrimeX extends JavaPlugin {
         boolean externalAfkProvider = Bukkit.getPluginManager().isPluginEnabled("P-AFK")
                 || Bukkit.getPluginManager().isPluginEnabled("PrimeChat");
 
-        PluginCommand afkCommand = Objects.requireNonNull(getCommand("afk"), "Missing command: afk");
-        if (externalAfkProvider) {
-            afkCommand.setExecutor((sender, command, label, args) -> {
-                Bukkit.dispatchCommand(sender, "afk");
-                return true;
-            });
-            getLogger().info("Обнаружен внешний AFK-провайдер: локальные AFK-обработчики отключены.");
+        AfkManager localAfkManager = null;
+        if (!externalAfkProvider) {
+            localAfkManager = new AfkManager(this);
+            getServer().getPluginManager().registerEvents(localAfkManager, this);
+            getLogger().info("Локальная AFK-система PrimeX активирована как fallback.");
         } else {
-            AfkManager afkManager = new AfkManager(this);
-            getServer().getPluginManager().registerEvents(afkManager, this);
-            afkCommand.setExecutor(new AfkCommand(this, afkManager));
-            getLogger().info("Локальная AFK-система PrimeX активирована.");
+            getLogger().info("Обнаружен внешний AFK-провайдер: PrimeX использует прямой bridge без повторного dispatch.");
         }
+
+        Objects.requireNonNull(getCommand("afk"), "Missing command: afk")
+                .setExecutor(new AfkCommand(this, localAfkManager));
 
         PrimeXCommand handler = new PrimeXCommand(this);
         for (String name : new String[]{
@@ -46,7 +44,5 @@ public final class PrimeX extends JavaPlugin {
         getLogger().info("PrimeX " + getDescription().getVersion() + " enabled.");
     }
 
-    public PrimeScheduler scheduler() {
-        return scheduler;
-    }
+    public PrimeScheduler scheduler() { return scheduler; }
 }

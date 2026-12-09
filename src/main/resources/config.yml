@@ -1,5 +1,12 @@
+branding:
+  title: "<#75DFFF><bold>PRIMEX</bold></#75DFFF>"
+  category-color: "<aqua>"
+  command-color: "<#75DFFF>"
+  description-color: "<gray>"
+  separator-color: "<dark_gray>"
+
 settings:
-  prefix: "<gradient:#36D1FF:#7B7CFF><bold>PRIMEX</bold></gradient> <dark_gray>»</dark_gray>"
+  prefix: "<#75DFFF><bold>PRIMEX</bold></#75DFFF> <dark_gray>»</dark_gray>"
   maim:
     hit-interval-ticks: 10
     damage-per-hit: 2.0
@@ -51,7 +58,7 @@ messages:
 
   help:
     - "<dark_gray><strikethrough>                                        </strikethrough>"
-    - "<gradient:#36D1FF:#7B7CFF><bold>          PRIMEX</bold></gradient> <gray>• <white>КОМАНДЫ"
+    - "<#75DFFF><bold>          PRIMEX</bold></#75DFFF> <gray>• <white>КОМАНДЫ"
     - "<dark_gray>Утилиты и инструменты администратора"
     - ""
     - "<aqua><bold>ПЕРСОНАЛЬНЫЕ КОМАНДЫ</bold>"

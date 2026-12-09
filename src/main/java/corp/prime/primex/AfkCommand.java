@@ -1,42 +1,157 @@
 package corp.prime.primex;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredServiceProvider;
+
+import java.lang.reflect.Method;
 
 public final class AfkCommand implements CommandExecutor {
     private final PrimeX plugin;
-    private final AfkManager manager;
+    private final AfkManager localManager;
 
-    public AfkCommand(PrimeX plugin, AfkManager manager) {
+    public AfkCommand(PrimeX plugin, AfkManager localManager) {
         this.plugin = plugin;
-        this.manager = manager;
+        this.localManager = localManager;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            manager.sendConsole(sender);
+            sender.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
+                    .deserialize(plugin.getConfig().getString("messages.players-only", "<red>Только игрок.</red>")));
             return true;
         }
-        if (!plugin.getConfig().getBoolean("settings.afk.enabled", true)) {
-            manager.send(player, "afk-feature-disabled");
+
+        Object pafk = findPAfkService();
+        Object primeChatManager = pafk == null ? findPrimeChatManager() : null;
+        boolean currentlyAfk = pafk != null
+                ? booleanCall(pafk, "isAfk", player)
+                : primeChatManager != null
+                    ? booleanCall(primeChatManager, "isAfk", player)
+                    : localManager != null && localManager.isAfk(player);
+
+        if (!plugin.getConfig().getBoolean("settings.afk.enabled", true) && !currentlyAfk) {
+            send(player, "afk-feature-disabled");
+            return true;
+        }
+
+        if (pafk != null) {
+            if (!player.hasPermission("pafk.use")) {
+                send(player, "no-permission");
+                return true;
+            }
+            long combat = numberCall(pafk, "getCombatSecondsLeft", player);
+            if (!currentlyAfk && combat > 0L && !player.hasPermission("pafk.bypass.combat")) {
+                send(player, "afk-combat", combat);
+                return true;
+            }
+            boolean changed = booleanCall(pafk, "setAfk", player, !currentlyAfk);
+            if (!changed && !currentlyAfk) {
+                combat = numberCall(pafk, "getCombatSecondsLeft", player);
+                if (combat > 0L) send(player, "afk-combat", combat);
+                else send(player, "afk-feature-disabled");
+            }
+            // P-AFK owns the transition message as well as the state.
+            return true;
+        }
+
+        if (primeChatManager != null) {
+            if (!player.hasPermission("primechat.afk")) {
+                send(player, "no-permission");
+                return true;
+            }
+            long combat = numberCall(primeChatManager, "getCombatSecondsLeft", player);
+            if (!currentlyAfk && combat > 0L) {
+                send(player, "afk-combat", combat);
+                return true;
+            }
+            boolean nowAfk = booleanCall(primeChatManager, "toggle", player);
+            send(player, nowAfk ? "afk-enabled" : "afk-disabled");
+            return true;
+        }
+
+        if (localManager == null) {
+            send(player, "afk-feature-disabled");
             return true;
         }
         if (!player.hasPermission("primex.afk")) {
-            manager.send(player, "no-permission");
+            send(player, "no-permission");
             return true;
         }
-        if (!manager.isAfk(player)) {
-            long seconds = manager.getCombatSecondsLeft(player);
-            if (seconds > 0L) {
-                manager.send(player, "afk-combat", seconds);
+        if (!currentlyAfk) {
+            long combat = localManager.getCombatSecondsLeft(player);
+            if (combat > 0L) {
+                send(player, "afk-combat", combat);
                 return true;
             }
         }
-        boolean enabled = manager.toggle(player);
-        manager.send(player, enabled ? "afk-enabled" : "afk-disabled");
+        boolean enabled = localManager.toggle(player);
+        send(player, enabled ? "afk-enabled" : "afk-disabled");
         return true;
+    }
+
+    private Object findPAfkService() {
+        Plugin owner = Bukkit.getPluginManager().getPlugin("P-AFK");
+        if (owner == null || !owner.isEnabled()) return null;
+        for (RegisteredServiceProvider<?> registration : Bukkit.getServicesManager().getRegistrations(owner)) {
+            Object provider = registration.getProvider();
+            try {
+                provider.getClass().getMethod("isAfk", Player.class);
+                provider.getClass().getMethod("setAfk", Player.class, boolean.class);
+                return provider;
+            } catch (NoSuchMethodException ignored) { }
+        }
+        return null;
+    }
+
+    private Object findPrimeChatManager() {
+        Plugin owner = Bukkit.getPluginManager().getPlugin("PrimeChat");
+        if (owner == null || !owner.isEnabled()) return null;
+        try {
+            Method getter = owner.getClass().getMethod("getAfkManager");
+            getter.setAccessible(true);
+            return getter.invoke(owner);
+        } catch (ReflectiveOperationException exception) {
+            plugin.getLogger().warning("Не удалось подключиться к AFK PrimeChat: " + exception.getMessage());
+            return null;
+        }
+    }
+
+    private boolean booleanCall(Object target, String methodName, Object... args) {
+        Object result = invoke(target, methodName, args);
+        return result instanceof Boolean value && value;
+    }
+
+    private long numberCall(Object target, String methodName, Object... args) {
+        Object result = invoke(target, methodName, args);
+        return result instanceof Number number ? number.longValue() : 0L;
+    }
+
+    private Object invoke(Object target, String methodName, Object... args) {
+        if (target == null) return null;
+        try {
+            Class<?>[] types = new Class<?>[args.length];
+            for (int i = 0; i < args.length; i++) types[i] = args[i] instanceof Player ? Player.class : args[i].getClass();
+            Method method = target.getClass().getMethod(methodName, types);
+            method.setAccessible(true);
+            return method.invoke(target, args);
+        } catch (ReflectiveOperationException exception) {
+            plugin.getLogger().warning("Ошибка AFK bridge (" + methodName + "): " + exception.getMessage());
+            return null;
+        }
+    }
+
+    private void send(Player player, String key) { send(player, key, -1L); }
+
+    private void send(Player player, String key, long seconds) {
+        String prefix = plugin.getConfig().getString("settings.prefix", "");
+        String message = plugin.getConfig().getString("messages." + key, "<gray>Сообщение не найдено.</gray>");
+        if (seconds >= 0L) message = message.replace("%seconds%", String.valueOf(seconds));
+        player.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(prefix + " " + message));
     }
 }
