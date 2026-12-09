@@ -26,28 +26,35 @@ public final class AfkCommand implements CommandExecutor {
                     .deserialize(plugin.getConfig().getString("messages.players-only", "<red>Только игрок.</red>")));
             return true;
         }
-        if (!plugin.getConfig().getBoolean("settings.afk.enabled", true)) {
+
+        Object pafk = findPAfkService();
+        Object primeChatManager = pafk == null ? findPrimeChatManager() : null;
+        boolean currentlyAfk = pafk != null
+                ? booleanCall(pafk, "isAfk", player)
+                : primeChatManager != null
+                    ? booleanCall(primeChatManager, "isAfk", player)
+                    : localManager != null && localManager.isAfk(player);
+
+        if (!plugin.getConfig().getBoolean("settings.afk.enabled", true) && !currentlyAfk) {
             send(player, "afk-feature-disabled");
             return true;
         }
-        Object pafk = findPAfkService();
+
         if (pafk != null) {
             if (!player.hasPermission("pafk.use")) {
                 send(player, "no-permission");
                 return true;
             }
-            boolean wasAfk = booleanCall(pafk, "isAfk", player);
             long combat = numberCall(pafk, "getCombatSecondsLeft", player);
-            if (!wasAfk && combat > 0L && !player.hasPermission("pafk.bypass.combat")) {
+            if (!currentlyAfk && combat > 0L && !player.hasPermission("pafk.bypass.combat")) {
                 send(player, "afk-combat", combat);
                 return true;
             }
-            boolean changed = booleanCall(pafk, "setAfk", player, !wasAfk);
-            if (!changed && !wasAfk) {
+            boolean changed = booleanCall(pafk, "setAfk", player, !currentlyAfk);
+            if (!changed && !currentlyAfk) {
                 combat = numberCall(pafk, "getCombatSecondsLeft", player);
                 if (combat > 0L) send(player, "afk-combat", combat);
                 else send(player, "afk-feature-disabled");
-                return true;
             }
             // P-AFK owns the transition message as well as the state.
             return true;
@@ -58,9 +65,8 @@ public final class AfkCommand implements CommandExecutor {
                 send(player, "no-permission");
                 return true;
             }
-            boolean wasAfk = booleanCall(primeChatManager, "isAfk", player);
             long combat = numberCall(primeChatManager, "getCombatSecondsLeft", player);
-            if (!wasAfk && combat > 0L) {
+            if (!currentlyAfk && combat > 0L) {
                 send(player, "afk-combat", combat);
                 return true;
             }
@@ -77,7 +83,7 @@ public final class AfkCommand implements CommandExecutor {
             send(player, "no-permission");
             return true;
         }
-        if (!localManager.isAfk(player)) {
+        if (!currentlyAfk) {
             long combat = localManager.getCombatSecondsLeft(player);
             if (combat > 0L) {
                 send(player, "afk-combat", combat);
