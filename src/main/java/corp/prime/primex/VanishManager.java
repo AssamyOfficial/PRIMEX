@@ -37,7 +37,7 @@ public final class VanishManager implements Listener {
     }
 
     public void setVanished(Player player, boolean value) {
-        if (!plugin.getConfig().getBoolean("settings.vanish.enabled", true)) {
+        if (value && !plugin.getConfig().getBoolean("settings.vanish.enabled", true)) {
             player.sendMessage(plugin.miniMessage().deserialize(prefix() + " <red>Vanish отключён на сервере."));
             return;
         }
