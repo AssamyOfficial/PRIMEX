@@ -101,6 +101,27 @@ public final class VanishManager implements Listener {
         }
     }
 
+
+    private void syncSquaremap(Player player, boolean value) {
+        if (!Bukkit.getPluginManager().isPluginEnabled("squaremap")) return;
+        try {
+            Class<?> apiClass = Class.forName("xyz.jpenilla.squaremap.api.Squaremap");
+            Object squaremap = Bukkit.getServicesManager().getRegistration(apiClass) == null
+                    ? null
+                    : Bukkit.getServicesManager().getRegistration(apiClass).getProvider();
+            if (squaremap == null) {
+                Method load = Bukkit.getServicesManager().getClass().getMethod("load", Class.class);
+                squaremap = load.invoke(Bukkit.getServicesManager(), apiClass);
+            }
+            if (squaremap == null) return;
+            Object playerManager = squaremap.getClass().getMethod("playerManager").invoke(squaremap);
+            Method visibility = playerManager.getClass().getMethod(value ? "hide" : "show", UUID.class);
+            visibility.invoke(playerManager, player.getUniqueId());
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            plugin.getLogger().fine("squaremap visibility integration unavailable: " + exception.getMessage());
+        }
+    }
+
     private void syncEssentials(Player player, boolean value) {
         if (!Bukkit.getPluginManager().isPluginEnabled("Essentials")) return;
         try {
