@@ -22,10 +22,14 @@ settings:
     combat-tag-seconds: 15
   vanish:
     enabled: true
+    # Permission node that allows staff to see vanished players.
+    see-permission: "primex.vanish.see"
+    # Each Vanish feature can be enabled or disabled independently.
     disable-pickup: true
     ignore-mob-target: true
     block-chat: true
     suppress-join-quit: true
+    # Optional plugin integrations; each integration is independent.
     essentialsx-sync: true
     discordsrv-sync: true
     dynmap-sync: true
