@@ -8,10 +8,18 @@ settings:
     starting-walk-speed: 0.20
     maximum-walk-speed: 0.60
     acceleration-per-second: 0.025
+  afk:
+    enabled: true
+    god-mode:
+      enabled: false
+    combat-tag-seconds: 10
 
 messages:
   no-permission: "<red>Недостаточно прав для выполнения этой команды."
   players-only: "<red>Эту команду может выполнить только игрок."
+  afk-enabled: "<aqua>Вы отошли от клавиатуры."
+  afk-disabled: "<green>Вы снова активны."
+  afk-combat: "<red>Нельзя уйти в AFK во время боя. Подождите окончания боевого таймера."
   player-not-found: "<red>Игрок не найден или сейчас не в сети."
   px-usage: "<gray>Использование: <aqua>/px help</aqua> или <aqua>/px version</aqua>."
   usage-gm: "<gray>Использование: <aqua>/gm 0|1|2|3 [игрок]</aqua>."
@@ -46,6 +54,7 @@ messages:
     - "<dark_gray>Утилиты и инструменты администратора"
     - ""
     - "<aqua><bold>ПЕРСОНАЛЬНЫЕ КОМАНДЫ</bold>"
+    - "<#75DFFF>/afk</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить AFK"
     - "<#75DFFF>/godmode</#75DFFF> <dark_gray>—</dark_gray> <gray>переключить неуязвимость"
     - "<#75DFFF>/heal</#75DFFF> <dark_gray>—</dark_gray> <gray>восстановить здоровье и сытость"
     - "<#75DFFF>/fly</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить полёт"
