@@ -1,4 +1,4 @@
-# PrimeX 1.1.4
+# PrimeX 1.1.5
 
 **PrimeX (PX)** — универсальный utility-плагин **PrimeDev** для Minecraft-серверов на Paper и Folia. Плагин работает самостоятельно; интеграции с PrimeAPI, PNAV (P-NAVIGATION), P-AFK, PrimeChat и сторонними плагинами остаются необязательными.
 
@@ -78,7 +78,7 @@ PrimeAPI, PNAV и остальные интеграции не являются 
 ```bash
 mvn --batch-mode clean verify
 ```
-Готовый JAR: `target/PrimeX-1.1.4.jar`.
+Готовый JAR: `target/PrimeX-1.1.5.jar`.
 
 ## Установка
 1. Соберите проект или скачайте готовый JAR из релиза.
