@@ -12,6 +12,7 @@ public final class PrimeX extends JavaPlugin {
     private SessionTracker sessionTracker;
     private VanishManager vanishManager;
     private HomeManager homeManager;
+    private WarpManager warpManager;
     private final net.kyori.adventure.text.minimessage.MiniMessage mini = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
 
     @Override
@@ -20,8 +21,9 @@ public final class PrimeX extends JavaPlugin {
         scheduler = new PrimeScheduler(this);
         sessionTracker = new SessionTracker();
         vanishManager = new VanishManager(this);
-        registerHomePermissions();
+        registerNavigationPermissions();
         homeManager = new HomeManager(this);
+        warpManager = new WarpManager(this);
         getServer().getPluginManager().registerEvents(sessionTracker, this);
         getServer().getPluginManager().registerEvents(vanishManager, this);
         Bukkit.getOnlinePlayers().forEach(sessionTracker::start);
@@ -52,7 +54,10 @@ public final class PrimeX extends JavaPlugin {
         }
 
         NavigationCommand navigationHandler = new NavigationCommand(this);
-        for (String name : new String[]{"sethome", "home", "delhome", "homes"}) {
+        for (String name : new String[]{
+                "sethome", "home", "delhome", "homes",
+                "setwarp", "warp", "delwarp", "warps"
+        }) {
             PluginCommand command = Objects.requireNonNull(getCommand(name), "Missing command: " + name);
             command.setExecutor(navigationHandler);
             command.setTabCompleter(navigationHandler);
@@ -71,16 +76,23 @@ public final class PrimeX extends JavaPlugin {
     public SessionTracker sessionTracker() { return sessionTracker; }
     public VanishManager vanishManager() { return vanishManager; }
     public HomeManager homeManager() { return homeManager; }
-    private void registerHomePermissions() {
+    public WarpManager warpManager() { return warpManager; }
+
+    private void registerNavigationPermissions() {
         var manager = getServer().getPluginManager();
         registerPermission(manager, "prime.navigation.home.set", org.bukkit.permissions.PermissionDefault.TRUE);
         registerPermission(manager, "prime.navigation.home.teleport", org.bukkit.permissions.PermissionDefault.TRUE);
         registerPermission(manager, "prime.navigation.home.delete", org.bukkit.permissions.PermissionDefault.TRUE);
         registerPermission(manager, "prime.navigation.home.list", org.bukkit.permissions.PermissionDefault.TRUE);
         registerPermission(manager, "prime.navigation.home.bypass.limit", org.bukkit.permissions.PermissionDefault.OP);
+        registerPermission(manager, "prime.navigation.warp.set", org.bukkit.permissions.PermissionDefault.OP);
+        registerPermission(manager, "prime.navigation.warp.teleport", org.bukkit.permissions.PermissionDefault.TRUE);
+        registerPermission(manager, "prime.navigation.warp.delete", org.bukkit.permissions.PermissionDefault.OP);
+        registerPermission(manager, "prime.navigation.warp.list", org.bukkit.permissions.PermissionDefault.TRUE);
     }
 
-    private void registerPermission(org.bukkit.plugin.PluginManager manager, String name, org.bukkit.permissions.PermissionDefault defaultValue) {
+    private void registerPermission(org.bukkit.plugin.PluginManager manager, String name,
+                                    org.bukkit.permissions.PermissionDefault defaultValue) {
         if (manager.getPermission(name) == null) {
             manager.addPermission(new org.bukkit.permissions.Permission(name, defaultValue));
         }
