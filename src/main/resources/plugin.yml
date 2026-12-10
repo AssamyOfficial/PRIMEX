@@ -1,5 +1,5 @@
 name: PrimeX
-version: 1.1.1
+version: 1.1.2
 main: corp.prime.primex.PrimeX
 api-version: '1.20.6'
 folia-supported: true
@@ -9,6 +9,7 @@ description: Universal utility commands for Paper and Folia
 softdepend:
   - PrimeAPI
   - P-AFK
+  - P-NAVIGATION
   - PrimeChat
   - Essentials
   - DiscordSRV
@@ -16,6 +17,18 @@ softdepend:
   - squaremap
 
 commands:
+  sethome:
+    description: Save your current location as a home
+    usage: /sethome [name]
+  home:
+    description: Teleport to one of your homes
+    usage: /home [name]
+  delhome:
+    description: Delete one of your homes
+    usage: /delhome <name>
+  homes:
+    description: List your saved homes
+    usage: /homes
   primex:
     description: PrimeX help and version
     usage: /px <help|version>
@@ -76,6 +89,21 @@ commands:
     aliases: [v]
 
 permissions:
+  prime.navigation.home.set:
+    description: Save personal homes
+    default: true
+  prime.navigation.home.teleport:
+    description: Teleport to personal homes
+    default: true
+  prime.navigation.home.delete:
+    description: Delete personal homes
+    default: true
+  prime.navigation.home.list:
+    description: List personal homes
+    default: true
+  prime.navigation.home.bypass.limit:
+    description: Bypass personal home limit
+    default: op
   primex.admin:
     description: Access PrimeX help and version
     default: op
