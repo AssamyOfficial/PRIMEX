@@ -23,16 +23,15 @@ settings:
   homes:
     max-homes: 3
     prevent-unsafe-destinations: true
+  warps:
+    prevent-unsafe-destinations: true
   vanish:
     enabled: true
-    # Permission node that allows staff to see vanished players.
     see-permission: "primex.vanish.see"
-    # Each Vanish feature can be enabled or disabled independently.
     disable-pickup: true
     ignore-mob-target: true
     block-chat: true
     suppress-join-quit: true
-    # Optional plugin integrations; each integration is independent.
     essentialsx-sync: true
     discordsrv-sync: true
     dynmap-sync: true
@@ -99,6 +98,8 @@ messages:
     - "<#75DFFF>/home [имя]</#75DFFF> <dark_gray>—</dark_gray> <gray>телепортироваться домой"
     - "<#75DFFF>/homes</#75DFFF> <dark_gray>—</dark_gray> <gray>список ваших домов"
     - "<#75DFFF>/delhome [имя]</#75DFFF> <dark_gray>—</dark_gray> <gray>удалить дом"
+    - "<#75DFFF>/warp [имя]</#75DFFF> <dark_gray>—</dark_gray> <gray>телепортироваться на варп"
+    - "<#75DFFF>/warps</#75DFFF> <dark_gray>—</dark_gray> <gray>список серверных варпов"
     - "<#75DFFF>/time</#75DFFF> <dark_gray>—</dark_gray> <gray>время вашей текущей сессии"
     - "<#75DFFF>/uptime</#75DFFF> <dark_gray>—</dark_gray> <gray>время работы сервера"
     - "<#75DFFF>/uptime more</#75DFFF> <dark_gray>—</dark_gray> <gray>расширенная информация о сервере"
@@ -108,6 +109,10 @@ messages:
     - "<#75DFFF>/fly</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить полёт"
     - "<#75DFFF>/jesus</#75DFFF> <dark_gray>—</dark_gray> <gray>ходить по воде"
     - "<#75DFFF>/die</#75DFFF> <dark_gray>—</dark_gray> <gray>покончить с собой"
+    - ""
+    - "<aqua><bold>НАСТРОЙКА НАВИГАЦИИ</bold>"
+    - "<#75DFFF>/setwarp <имя></#75DFFF> <dark_gray>—</dark_gray> <gray>создать или обновить варп"
+    - "<#75DFFF>/delwarp <имя></#75DFFF> <dark_gray>—</dark_gray> <gray>удалить серверный варп"
     - ""
     - "<aqua><bold>РЕЖИМЫ ИГРЫ</bold>"
     - "<#75DFFF>/gm 0|1|2|3</#75DFFF> <dark_gray>—</dark_gray> <gray>сменить режим игры"
