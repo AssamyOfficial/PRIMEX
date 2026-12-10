@@ -20,6 +20,9 @@ settings:
     god-mode:
       enabled: false
     combat-tag-seconds: 15
+  homes:
+    max-homes: 3
+    prevent-unsafe-destinations: true
   vanish:
     enabled: true
     # Permission node that allows staff to see vanished players.
@@ -92,6 +95,10 @@ messages:
     - ""
     - "<aqua><bold>ПЕРСОНАЛЬНЫЕ КОМАНДЫ</bold>"
     - "<#75DFFF>/afk</#75DFFF> <dark_gray>—</dark_gray> <gray>включить или выключить AFK"
+    - "<#75DFFF>/sethome [имя]</#75DFFF> <dark_gray>—</dark_gray> <gray>сохранить текущую точку дома"
+    - "<#75DFFF>/home [имя]</#75DFFF> <dark_gray>—</dark_gray> <gray>телепортироваться домой"
+    - "<#75DFFF>/homes</#75DFFF> <dark_gray>—</dark_gray> <gray>список ваших домов"
+    - "<#75DFFF>/delhome [имя]</#75DFFF> <dark_gray>—</dark_gray> <gray>удалить дом"
     - "<#75DFFF>/time</#75DFFF> <dark_gray>—</dark_gray> <gray>время вашей текущей сессии"
     - "<#75DFFF>/uptime</#75DFFF> <dark_gray>—</dark_gray> <gray>время работы сервера"
     - "<#75DFFF>/uptime more</#75DFFF> <dark_gray>—</dark_gray> <gray>расширенная информация о сервере"
