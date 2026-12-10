@@ -1,99 +1,65 @@
 # Changelog
 
+## [1.1.1] — PrimeAPI AFK integration
+
+### Added
+- PrimeX now checks the shared PrimeAPI `AfkService` contract before legacy AFK integrations.
+- PrimeAPI remains optional; PrimeX can still run without PrimeAPI.
+- Legacy P-AFK service, PrimeChat AFK manager and local PrimeX fallback remain available.
+- `/px version` now displays PrimeDev VK, Telegram and Discord contacts.
+
+### Improved
+- AFK bridge failures now include the concrete exception in the console.
+- Updated README with current commands, integration priority and build artifact name.
+
+### Compatibility
+- Java 21, Paper API 1.20.6.
+- PrimeAPI is a provided optional dependency resolved through JitPack.
+
 ## [1.1.0] — Vanish configuration and tab completion
 
 ### Improved
-- Добавлена отдельная настройка `see-permission` для права просмотра игроков в Vanish.
-- Все дополнительные функции Vanish и интеграции имеют независимые переключатели в `config.yml`.
-- При отключении интеграции или выходе из Vanish внешние статусы корректно сбрасываются.
+- Added an independent `see-permission` setting for Vanish visibility.
+- All additional Vanish features and integrations have independent `config.yml` toggles.
+- External statuses are reset correctly when an integration is disabled or a player exits Vanish.
 
+## [1.1.0] — Time, uptime and Vanish
 
-## [1.1.0] — Time, uptime и Vanish
+### Added
+- `/time` displays the current player session duration.
+- `/uptime` displays server JVM uptime; `/uptime more` shows server, Minecraft, online, worlds, Java and memory information.
+- Added `/vanish` and alias `/v`, with `primex.vanish.see` visibility permission.
+- Added independent Vanish settings for item pickup, mob targeting, chat, join/quit messages and optional integrations.
+- Added EssentialsX, DiscordSRV, dynmap and squaremap synchronization toggles.
 
-### Добавлено
-- `/time` показывает длительность текущей игровой сессии.
-- `/uptime` показывает время работы JVM сервера; `/uptime more` выводит расширенную информацию о ядре, Minecraft, онлайне, мирах, Java и памяти.
-- Добавлен `/vanish` и алиас `/v`: скрытие игрока от клиентов, не имеющих `primex.vanish.see`.
-- В Vanish добавлены настройки запрета подбора предметов, выбора игрока мобами и отправки сообщений в общий чат.
-- Добавлено скрытие сообщений о входе/выходе для невидимых игроков и опциональная синхронизация состояния с EssentialsX.
-- Добавлены отдельные разрешения для команд и просмотра невидимых игроков.
-
-### Совместимость
-- Сохранена поддержка Java 21, Paper 1.20.6+ и Folia.
-- Интеграции EssentialsX, DiscordSRV, dynmap и squaremap остаются необязательными; Vault не используется.
+### Compatibility
+- Java 21, Minecraft 1.20.6+, Paper and Folia (Folia compatibility must be verified on a live server).
+- EssentialsX, DiscordSRV, dynmap and squaremap remain optional; Vault is not used.
 
 ---
 
+All notable PrimeX changes are documented here. Versioning follows Semantic Versioning.
 
-Все заметные изменения PrimeX будут документироваться в этом файле.
+## [1.0.2] — Centralized AFK system
 
-Формат основан на принципах Keep a Changelog. Версионирование следует Semantic Versioning.
+### Changed
+- Added integration with the central AFK provider P-AFK.
+- When P-AFK is installed, PrimeX disables its own AFK listeners and delegates to the provider.
+- When only PrimeChat is installed, PrimeX uses its AFK manager.
+- Local PrimeX AFK remains the fallback when no external provider is available.
+- Provider loading order is expressed through soft dependencies.
 
-## [1.0.2] — Централизованная AFK-система
+## [1.0.1] — AFK and combat protection
 
-### Изменено
-- Добавлена интеграция с единым AFK-провайдером P-AFK.
-- Если P-AFK установлен, PrimeX отключает собственные AFK-обработчики и делегирует команду центральной системе.
-- Если P-AFK отсутствует, но установлен PrimeChat, PrimeX использует его AFK-систему.
-- Собственная AFK-система PrimeX остаётся резервным вариантом, когда другие AFK-плагины не установлены.
-- Порядок загрузки провайдеров закреплён через softdepend.
+### Added
+- Added `/afk`, automatic AFK exit on movement or chat, optional AFK god mode and configurable PvP combat tag.
+- Added AFK settings, permissions and messages.
 
-### Совместимость
-- Java 21, Minecraft 1.20.6+, Paper и Folia.
+## [1.0.0] — First public release
 
----
-
-## [1.0.1] — AFK и защита в бою
-
-### Добавлено
-- Добавлена команда `/afk` с автоматическим снятием статуса при движении или отправке сообщения.
-- Добавлена серверная настройка `settings.afk.god-mode.enabled`; по умолчанию выключена.
-- При включённой защите AFK-игрок не получает урон от любых источников.
-- Добавлен PvP combat-tag: после попадания по игроку или получения им урона от другого игрока вход в AFK блокируется на 15 секунд; таймер настраивается в конфиге.
-- Добавлены настройка AFK, permission и сообщения.
-- AFK-защита не меняет состояние отдельной команды `/godmode`.
-
-### Совместимость
-- Java 21, Minecraft 1.20.6+, Paper и Folia.
-
----
-
-## [1.0.0] — Первый публичный релиз
-
-### Добавлено
-- Команда `/px help` со справкой по возможностям плагина.
-- Команда `/px version` для просмотра версии PrimeX.
-- Переключение игровых режимов через `/gm 0|1|2|3`.
-- Короткие команды игровых режимов: `/gms`, `/gmc`, `/gma`, `/gmsp`.
-- Управление полётом игроков через `/fly`.
-- Режим неуязвимости через `/godmode`.
-- Восстановление здоровья через `/heal`.
-- Команды управления состоянием игрока: `/kill`, `/revive`, `/die` и `/maim`.
-- Хождение по воде через `/jesus`.
-- Поддержка применения предусмотренных команд к другим игрокам.
-- Система разрешений для команд и действий над другими игроками.
-- Автодополнение аргументов команд.
-- Настраиваемые сообщения и параметры в `config.yml`.
-
-### Улучшено
-- Единое фирменное оформление сообщений PrimeX в стиле PrimeDev.
-- Цветовое оформление сообщений с использованием MiniMessage.
-- Группировка команд и описаний во встроенной справке.
-
-### Совместимость
-- Java 21.
-- Minecraft 1.20.6.
-- Paper и Folia.
-
----
-
-[1.0.0]: https://github.com/AssamyOfficial/PRIMEX/releases/tag/1.0.0
-
-
-## 1.0.3 — PRIME branding & AFK routing
-
-- Название PrimeX и префикс переведены на приглушённый голубой оттенок.
-- Палитра справки вынесена в config.yml: цвет категорий, команд, описаний и разделителей.
-- Устранена рекурсивная переадресация /afk через Bukkit.dispatchCommand.
-- При наличии P-AFK команда использует AfkService напрямую; при наличии только PrimeChat подключается к его AFK-менеджеру.
-- Локальная AFK-система PrimeX включается только при отсутствии внешнего провайдера.
+### Added
+- `/px help` and `/px version`.
+- Game mode commands `/gm`, `/gms`, `/gmc`, `/gma`, `/gmsp`.
+- `/fly`, `/godmode`, `/heal`, `/kill`, `/revive`, `/die`, `/maim`, `/jesus`.
+- Permissions, tab completion, configurable messages and settings.
+- MiniMessage-based PrimeX visual style.
