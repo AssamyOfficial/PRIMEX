@@ -13,6 +13,7 @@ public final class PrimeX extends JavaPlugin {
     private VanishManager vanishManager;
     private HomeManager homeManager;
     private WarpManager warpManager;
+    private NavigationServiceBridge navigationBridge;
     private final net.kyori.adventure.text.minimessage.MiniMessage mini = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
 
     @Override
@@ -24,6 +25,7 @@ public final class PrimeX extends JavaPlugin {
         registerNavigationPermissions();
         homeManager = new HomeManager(this);
         warpManager = new WarpManager(this);
+        navigationBridge = new NavigationServiceBridge(this);
         getServer().getPluginManager().registerEvents(sessionTracker, this);
         getServer().getPluginManager().registerEvents(vanishManager, this);
         Bukkit.getOnlinePlayers().forEach(sessionTracker::start);
@@ -77,6 +79,7 @@ public final class PrimeX extends JavaPlugin {
     public VanishManager vanishManager() { return vanishManager; }
     public HomeManager homeManager() { return homeManager; }
     public WarpManager warpManager() { return warpManager; }
+    public NavigationServiceBridge navigationBridge() { return navigationBridge; }
 
     private void registerNavigationPermissions() {
         var manager = getServer().getPluginManager();
