@@ -2,6 +2,7 @@
 
 ### Added
 - Added public server warps: `/setwarp`, `/warp`, `/warps`, and `/delwarp`.
+- Added collision-safe aliases `/psetwarp`, `/pwarp`, `/pwarps`, and `/pdelwarp`.
 - Added persistent global warp storage in `plugins/PrimeX/warps.yml`.
 - Added safe-destination validation, warp permissions, and tab completion.
 - PrimeX delegates home and warp commands to PNAV (P-NAVIGATION) when that provider is installed; its own implementation remains the standalone fallback.
