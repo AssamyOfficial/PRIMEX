@@ -11,6 +11,7 @@ public final class PrimeX extends JavaPlugin {
     private PrimeScheduler scheduler;
     private SessionTracker sessionTracker;
     private VanishManager vanishManager;
+    private HomeManager homeManager;
     private final net.kyori.adventure.text.minimessage.MiniMessage mini = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
 
     @Override
@@ -19,6 +20,7 @@ public final class PrimeX extends JavaPlugin {
         scheduler = new PrimeScheduler(this);
         sessionTracker = new SessionTracker();
         vanishManager = new VanishManager(this);
+        homeManager = new HomeManager(this);
         getServer().getPluginManager().registerEvents(sessionTracker, this);
         getServer().getPluginManager().registerEvents(vanishManager, this);
         Bukkit.getOnlinePlayers().forEach(sessionTracker::start);
@@ -48,6 +50,13 @@ public final class PrimeX extends JavaPlugin {
             command.setTabCompleter(handler);
         }
 
+        NavigationCommand navigationHandler = new NavigationCommand(this);
+        for (String name : new String[]{"sethome", "home", "delhome", "homes"}) {
+            PluginCommand command = Objects.requireNonNull(getCommand(name), "Missing command: " + name);
+            command.setExecutor(navigationHandler);
+            command.setTabCompleter(navigationHandler);
+        }
+
         getServer().getPluginManager().registerEvents(new JesusListener(this), this);
         getLogger().info("PrimeX " + getDescription().getVersion() + " enabled.");
     }
@@ -60,5 +69,6 @@ public final class PrimeX extends JavaPlugin {
     public PrimeScheduler scheduler() { return scheduler; }
     public SessionTracker sessionTracker() { return sessionTracker; }
     public VanishManager vanishManager() { return vanishManager; }
+    public HomeManager homeManager() { return homeManager; }
     public net.kyori.adventure.text.minimessage.MiniMessage miniMessage() { return mini; }
 }
