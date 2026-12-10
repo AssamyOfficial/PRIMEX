@@ -1,3 +1,16 @@
+## [1.1.5] — PrimeAPI NavigationService integration
+
+### Changed
+- PrimeX now consumes the shared PrimeAPI NavigationService for home and warp operations when a provider is registered.
+- Navigation destinations and operations are requested through the shared service contract instead of direct command dispatch.
+- PrimeAPI is resolved at runtime through reflection; it is no longer a Maven compile-time dependency or bundled into the PrimeX JAR.
+- Legacy P-NAVIGATION command dispatch and PrimeX local navigation managers remain as compatibility fallbacks.
+- Added API-backed tab completion for homes and warps.
+
+### Compatibility
+- PrimeAPI and P-NAVIGATION remain optional.
+- Java 21, Paper API 1.20.6 baseline; Folia behavior requires live testing.
+
 ## [1.1.4] — Built-in warps module
 
 ### Added
