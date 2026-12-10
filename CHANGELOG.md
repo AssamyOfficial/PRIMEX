@@ -1,3 +1,16 @@
+## [1.1.2] — Built-in homes module
+
+### Added
+- Added built-in personal homes: `/sethome`, `/home`, `/delhome`, and `/homes`.
+- Added UUID-based persistent home storage, configurable home limits, and a bypass permission.
+- Added safe-destination validation before home teleportation.
+- PrimeX routes home commands to P-NAVIGATION when that specialist plugin is installed, avoiding a competing home store.
+
+### Compatibility
+- PrimeAPI remains optional.
+- PrimeX retains its built-in homes implementation when P-NAVIGATION is absent.
+- Java 21, Paper API 1.20.6 baseline; Folia behavior requires live testing.
+
 # Changelog
 
 ## [1.1.1] — PrimeAPI AFK integration
