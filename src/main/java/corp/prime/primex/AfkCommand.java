@@ -9,6 +9,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.lang.reflect.Method;
+import java.util.logging.Level;
 
 public final class AfkCommand implements CommandExecutor {
     private final PrimeX plugin;
@@ -27,16 +28,45 @@ public final class AfkCommand implements CommandExecutor {
             return true;
         }
 
-        Object pafk = findPAfkService();
-        Object primeChatManager = pafk == null ? findPrimeChatManager() : null;
-        boolean currentlyAfk = pafk != null
-                ? booleanCall(pafk, "isAfk", player)
-                : primeChatManager != null
-                    ? booleanCall(primeChatManager, "isAfk", player)
-                    : localManager != null && localManager.isAfk(player);
+        Object primeApiAfk = findPrimeApiService();
+        Object pafk = primeApiAfk == null ? findPAfkService() : null;
+        Object primeChatManager = primeApiAfk == null && pafk == null ? findPrimeChatManager() : null;
+
+        boolean currentlyAfk = primeApiAfk != null
+                ? booleanCall(primeApiAfk, "isAfk", player)
+                : pafk != null
+                    ? booleanCall(pafk, "isAfk", player)
+                    : primeChatManager != null
+                        ? booleanCall(primeChatManager, "isAfk", player)
+                        : localManager != null && localManager.isAfk(player);
 
         if (!plugin.getConfig().getBoolean("settings.afk.enabled", true) && !currentlyAfk) {
             send(player, "afk-feature-disabled");
+            return true;
+        }
+
+        if (primeApiAfk != null) {
+            boolean pafkOwnsService = Bukkit.getPluginManager().isPluginEnabled("P-AFK");
+            if (pafkOwnsService && !player.hasPermission("pafk.use")) {
+                send(player, "no-permission");
+                return true;
+            }
+            if (!pafkOwnsService && !player.hasPermission("primex.afk")) {
+                send(player, "no-permission");
+                return true;
+            }
+            long combat = numberCall(primeApiAfk, "getCombatSecondsLeft", player);
+            if (!currentlyAfk && combat > 0L
+                    && (!pafkOwnsService || !player.hasPermission("pafk.bypass.combat"))) {
+                send(player, "afk-combat", combat);
+                return true;
+            }
+            boolean changed = booleanCall(primeApiAfk, "setAfk", player, !currentlyAfk);
+            if (!changed && !currentlyAfk) {
+                combat = numberCall(primeApiAfk, "getCombatSecondsLeft", player);
+                if (combat > 0L) send(player, "afk-combat", combat);
+                else send(player, "afk-feature-disabled");
+            }
             return true;
         }
 
@@ -56,7 +86,6 @@ public final class AfkCommand implements CommandExecutor {
                 if (combat > 0L) send(player, "afk-combat", combat);
                 else send(player, "afk-feature-disabled");
             }
-            // P-AFK owns the transition message as well as the state.
             return true;
         }
 
@@ -95,6 +124,30 @@ public final class AfkCommand implements CommandExecutor {
         return true;
     }
 
+    private Object findPrimeApiService() {
+        Plugin api = Bukkit.getPluginManager().getPlugin("PrimeAPI");
+        if (api == null || !api.isEnabled()) return null;
+        try {
+            Class<?> contract = api.getClass().getClassLoader()
+                    .loadClass("corp.prime.api.afk.AfkService");
+            Method load = Bukkit.getServicesManager().getClass().getMethod("load", Class.class);
+            Object provider = load.invoke(Bukkit.getServicesManager(), contract);
+            if (provider == null) {
+                plugin.getLogger().fine("PrimeAPI is enabled, but no AfkService provider is registered; checking legacy providers.");
+                return null;
+            }
+            provider.getClass().getMethod("isAfk", Player.class);
+            provider.getClass().getMethod("setAfk", Player.class, boolean.class);
+            provider.getClass().getMethod("getCombatSecondsLeft", Player.class);
+            return provider;
+        } catch (ReflectiveOperationException | LinkageError exception) {
+            plugin.getLogger().log(Level.WARNING,
+                    "PrimeAPI AFK integration could not be initialized; falling back to legacy AFK providers.",
+                    exception);
+            return null;
+        }
+    }
+
     private Object findPAfkService() {
         Plugin owner = Bukkit.getPluginManager().getPlugin("P-AFK");
         if (owner == null || !owner.isEnabled()) return null;
@@ -117,7 +170,8 @@ public final class AfkCommand implements CommandExecutor {
             getter.setAccessible(true);
             return getter.invoke(owner);
         } catch (ReflectiveOperationException exception) {
-            plugin.getLogger().warning("Не удалось подключиться к AFK PrimeChat: " + exception.getMessage());
+            plugin.getLogger().log(Level.WARNING,
+                    "PrimeChat AFK integration could not be initialized: " + exception.getMessage(), exception);
             return null;
         }
     }
@@ -138,10 +192,9 @@ public final class AfkCommand implements CommandExecutor {
             Class<?>[] types = new Class<?>[args.length];
             for (int i = 0; i < args.length; i++) types[i] = args[i] instanceof Player ? Player.class : args[i].getClass();
             Method method = target.getClass().getMethod(methodName, types);
-            method.setAccessible(true);
             return method.invoke(target, args);
         } catch (ReflectiveOperationException exception) {
-            plugin.getLogger().warning("Ошибка AFK bridge (" + methodName + "): " + exception.getMessage());
+            plugin.getLogger().log(Level.WARNING, "AFK bridge call failed (" + methodName + ").", exception);
             return null;
         }
     }
