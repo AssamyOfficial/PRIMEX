@@ -85,6 +85,10 @@ public final class PrimeXCommand implements CommandExecutor, TabCompleter {
             } else if (args[0].equalsIgnoreCase("version")) {
                 String title = plugin.getConfig().getString("branding.title", "<#75DFFF><bold>PRIMEX</bold></#75DFFF>");
                 sender.sendMessage(mini.deserialize(title + " <dark_gray>•</dark_gray> <gray>v" + plugin.getDescription().getVersion()));
+                sender.sendMessage(mini.deserialize("<gray>Разработчик: <white>PrimeDev</white>"));
+                sender.sendMessage(mini.deserialize("<gray>VK: <click:open_url:'https://vk.ru/pro100_3abei'><aqua>vk.ru/pro100_3abei</aqua></click>"));
+                sender.sendMessage(mini.deserialize("<gray>Telegram: <click:open_url:'https://t.me/pro100_3abei'><aqua>t.me/pro100_3abei</aqua></click>"));
+                sender.sendMessage(mini.deserialize("<gray>Discord: <click:open_url:'https://discord.gg/hy5MCU4pa'><aqua>PrimeDev server</aqua></click> <dark_gray>•</dark_gray> <gray>assamy_"));
             } else {
                 send(sender, "px-usage");
             }
