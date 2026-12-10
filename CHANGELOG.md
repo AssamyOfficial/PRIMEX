@@ -1,3 +1,10 @@
+## [1.1.3] — Plugin metadata hotfix
+
+### Fixed
+- Fixed invalid YAML indentation in `plugin.yml` that prevented Paper from loading PrimeX.
+- Removed an orphaned permission description; home permissions continue to be registered dynamically to avoid conflicts with P-NAVIGATION.
+- Synchronized the plugin and Maven artifact versions to 1.1.3.
+
 ## [1.1.2] — Built-in homes module
 
 ### Added
