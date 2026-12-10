@@ -50,12 +50,13 @@ public final class NavigationServiceBridge {
 
             var api = Bukkit.getPluginManager().getPlugin("PrimeAPI");
             ClassLoader loader = api.getClass().getClassLoader();
+            Class<?> serviceClass = Class.forName(SERVICE_CLASS, true, loader);
             Class<?> actionClass = Class.forName(
                     "corp.prime.api.navigation.NavigationAction", true, loader);
             @SuppressWarnings({"rawtypes", "unchecked"})
             Object action = Enum.valueOf((Class<? extends Enum>) actionClass, actionName);
 
-            Method execute = provider.getClass().getMethod(
+            Method execute = serviceClass.getMethod(
                     "execute", Player.class, actionClass, String.class, Player.class);
             Object response = execute.invoke(provider, actor, action, argument, null);
             return readResult(response);
@@ -72,12 +73,13 @@ public final class NavigationServiceBridge {
 
             var api = Bukkit.getPluginManager().getPlugin("PrimeAPI");
             ClassLoader loader = api.getClass().getClassLoader();
+            Class<?> serviceClass = Class.forName(SERVICE_CLASS, true, loader);
             Class<?> typeClass = Class.forName(
                     "corp.prime.api.navigation.NavigationEntryType", true, loader);
             @SuppressWarnings({"rawtypes", "unchecked"})
             Object type = Enum.valueOf((Class<? extends Enum>) typeClass, typeName);
 
-            Method getEntries = provider.getClass().getMethod("getEntries", Player.class, typeClass);
+            Method getEntries = serviceClass.getMethod("getEntries", Player.class, typeClass);
             Object response = getEntries.invoke(provider, viewer, type);
             if (!(response instanceof Iterable<?> iterable)) return List.of();
 
