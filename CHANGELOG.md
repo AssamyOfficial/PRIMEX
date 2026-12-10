@@ -16,14 +16,7 @@
 - Java 21, Paper API 1.20.6.
 - PrimeAPI is a provided optional dependency resolved through JitPack.
 
-## [1.1.0] — Vanish configuration and tab completion
-
-### Improved
-- Added an independent `see-permission` setting for Vanish visibility.
-- All additional Vanish features and integrations have independent `config.yml` toggles.
-- External statuses are reset correctly when an integration is disabled or a player exits Vanish.
-
-## [1.1.0] — Time, uptime and Vanish
+## [1.1.0] — Time, uptime, Vanish and configuration
 
 ### Added
 - `/time` displays the current player session duration.
@@ -32,13 +25,14 @@
 - Added independent Vanish settings for item pickup, mob targeting, chat, join/quit messages and optional integrations.
 - Added EssentialsX, DiscordSRV, dynmap and squaremap synchronization toggles.
 
+### Improved
+- Added an independent `see-permission` setting for Vanish visibility.
+- All additional Vanish features and integrations have independent `config.yml` toggles.
+- External statuses are reset correctly when an integration is disabled or a player exits Vanish.
+
 ### Compatibility
 - Java 21, Minecraft 1.20.6+, Paper and Folia (Folia compatibility must be verified on a live server).
 - EssentialsX, DiscordSRV, dynmap and squaremap remain optional; Vault is not used.
-
----
-
-All notable PrimeX changes are documented here. Versioning follows Semantic Versioning.
 
 ## [1.0.2] — Centralized AFK system
 
