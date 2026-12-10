@@ -32,15 +32,19 @@ commands:
   setwarp:
     description: Create or update a server warp
     usage: /setwarp <name>
+    aliases: [psetwarp]
   warp:
     description: Teleport to a server warp
     usage: /warp <name>
+    aliases: [pwarp]
   delwarp:
     description: Delete a server warp
     usage: /delwarp <name>
+    aliases: [pdelwarp]
   warps:
     description: List server warps
     usage: /warps
+    aliases: [pwarps]
   primex:
     description: PrimeX help and version
     usage: /px <help|version>
