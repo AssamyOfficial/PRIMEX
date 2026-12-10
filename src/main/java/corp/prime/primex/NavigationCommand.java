@@ -3,48 +3,170 @@ package corp.prime.primex;
 import org.bukkit.Bukkit;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
+
 import java.util.List;
 import java.util.Locale;
 
-public final class NavigationCommand implements CommandExecutor,TabCompleter {
+public final class NavigationCommand implements CommandExecutor, TabCompleter {
     private final PrimeX plugin;
-    public NavigationCommand(PrimeX plugin){this.plugin=plugin;}
-    private void msg(CommandSender s,String k,String n){
-        String b=switch(k){
-            case "set"->"<green>⌂ Дом <white>"+n+"</white> сохранён.";
-            case "delete"->"<green>⌂ Дом <white>"+n+"</white> удалён.";
-            case "teleport"->"<green>⌖ Телепортация домой выполнена.";
-            case "empty"->"<yellow>У вас пока нет сохранённых домов. Используйте <white>/sethome</white>.";
-            case "list"->"<aqua>⌂ Ваши дома: <white>"+n+"</white>";
-            case "invalid"->"<red>Некорректное имя. Используйте 1–16 символов: латиница, цифры, _ или -.";
-            case "limit"->"<red>Достигнут лимит домов.";
-            case "not-found"->"<red>Дом не найден.";
-            case "unsafe"->"<red>Точка дома небезопасна. Телепортация отменена.";
-            case "world"->"<red>Мир, в котором находился дом, недоступен.";
-            case "no-permission"->"<red>Недостаточно прав.";
-            default->"<red>Не удалось выполнить операцию с домом. Подробности в консоли.";
+
+    public NavigationCommand(PrimeX plugin) {
+        this.plugin = plugin;
+    }
+
+    private void message(CommandSender sender, String body) {
+        sender.sendMessage(plugin.miniMessage().deserialize(
+                plugin.getConfig().getString("settings.prefix", "<#75DFFF><bold>PRIMEX</bold></#75DFFF> <dark_gray>»</dark_gray>")
+                        + " " + body));
+    }
+
+    private void homeMessage(CommandSender sender, String key, String name) {
+        String body = switch (key) {
+            case "set" -> "<green>⌂ Дом <white>" + name + "</white> сохранён.";
+            case "delete" -> "<green>⌂ Дом <white>" + name + "</white> удалён.";
+            case "teleport" -> "<green>⌖ Телепортация домой выполнена.";
+            case "empty" -> "<yellow>У вас пока нет сохранённых домов. Используйте <white>/sethome</white>.";
+            case "list" -> "<aqua>⌂ Ваши дома: <white>" + name + "</white>";
+            case "invalid" -> "<red>Некорректное имя. Используйте 1–16 символов: латиница, цифры, _ или -.";
+            case "limit" -> "<red>Достигнут лимит домов.";
+            case "not-found" -> "<red>Дом не найден.";
+            case "unsafe" -> "<red>Точка дома небезопасна. Телепортация отменена.";
+            case "world" -> "<red>Мир, в котором находился дом, недоступен.";
+            case "no-permission" -> "<red>Недостаточно прав.";
+            default -> "<red>Не удалось выполнить операцию с домом. Подробности в консоли.";
         };
-        s.sendMessage(plugin.miniMessage().deserialize(plugin.getConfig().getString("settings.prefix","")+" "+b));
+        message(sender, body);
     }
-    @Override public boolean onCommand(CommandSender s,Command c,String label,String[] a){
-        if(!(s instanceof Player p)){s.sendMessage("Эту команду может выполнить только игрок.");return true;}
-        String cmd=c.getName().toLowerCase(Locale.ROOT);
-        if(Bukkit.getPluginManager().isPluginEnabled("P-NAVIGATION")){
-            StringBuilder call=new StringBuilder("p-navigation:").append(cmd); for(String arg:a)call.append(' ').append(arg);
-            if(!Bukkit.dispatchCommand(p,call.toString()))msg(p,"error",""); return true;
+
+    private void warpMessage(CommandSender sender, String key, String name) {
+        String body = switch (key) {
+            case "set" -> "<green>✦ Варп <white>" + name + "</white> создан или обновлён.";
+            case "delete" -> "<green>✦ Варп <white>" + name + "</white> удалён.";
+            case "teleport" -> "<green>⌖ Телепортация на варп <white>" + name + "</white> выполнена.";
+            case "empty" -> "<yellow>На сервере пока нет варпов. Используйте <white>/setwarp</white> для создания.";
+            case "list" -> "<aqua>✦ Доступные варпы: <white>" + name + "</white>";
+            case "invalid" -> "<red>Некорректное имя. Используйте 1–32 символа: латиница, цифры, _ или -.";
+            case "not-found" -> "<red>Варп не найден.";
+            case "unsafe" -> "<red>Точка варпа небезопасна. Телепортация отменена.";
+            case "world" -> "<red>Мир, в котором находился варп, недоступен.";
+            case "no-permission" -> "<red>Недостаточно прав.";
+            default -> "<red>Не удалось выполнить операцию с варпом. Подробности в консоли.";
+        };
+        message(sender, body);
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String cmd = command.getName().toLowerCase(Locale.ROOT);
+
+        if (Bukkit.getPluginManager().isPluginEnabled("P-NAVIGATION")) {
+            StringBuilder call = new StringBuilder("p-navigation:").append(cmd);
+            for (String arg : args) call.append(' ').append(arg);
+            if (!Bukkit.dispatchCommand(sender, call.toString())) {
+                message(sender, "<red>Не удалось передать команду активному провайдеру PNAV.");
+            }
+            return true;
         }
-        switch(cmd){
-            case "sethome"->{if(!p.hasPermission("prime.navigation.home.set")){msg(p,"no-permission","");return true;} if(a.length>1){msg(p,"invalid","");return true;} String n=a.length==0?"home":a[0]; done(p,plugin.homeManager().set(p,n),"set",n);}
-            case "home"->{if(!p.hasPermission("prime.navigation.home.teleport")){msg(p,"no-permission","");return true;} if(a.length==0){List<String> h=plugin.homeManager().list(p);if(h.size()==1)done(p,plugin.homeManager().teleport(p,h.get(0)),"teleport","");else if(h.isEmpty())msg(p,"empty","");else msg(p,"list",String.join(", ",h));}else if(a.length==1)done(p,plugin.homeManager().teleport(p,a[0]),"teleport","");else msg(p,"invalid","");}
-            case "delhome"->{if(!p.hasPermission("prime.navigation.home.delete")){msg(p,"no-permission","");return true;}if(a.length!=1){msg(p,"invalid","");return true;}done(p,plugin.homeManager().delete(p,a[0]),"delete",a[0]);}
-            case "homes"->{if(!p.hasPermission("prime.navigation.home.list")){msg(p,"no-permission","");return true;}List<String> h=plugin.homeManager().list(p);if(h.isEmpty())msg(p,"empty","");else msg(p,"list",String.join(", ",h));}
-            default->{return false;}
-        }return true;
+
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Эту команду может выполнить только игрок.");
+            return true;
+        }
+
+        switch (cmd) {
+            case "sethome" -> {
+                if (!player.hasPermission("prime.navigation.home.set")) { homeMessage(player, "no-permission", ""); return true; }
+                if (args.length > 1) { homeMessage(player, "invalid", ""); return true; }
+                String name = args.length == 0 ? "home" : args[0];
+                handleHome(player, plugin.homeManager().set(player, name), "set", name);
+            }
+            case "home" -> {
+                if (!player.hasPermission("prime.navigation.home.teleport")) { homeMessage(player, "no-permission", ""); return true; }
+                if (args.length == 0) {
+                    List<String> homes = plugin.homeManager().list(player);
+                    if (homes.size() == 1) handleHome(player, plugin.homeManager().teleport(player, homes.get(0)), "teleport", "");
+                    else if (homes.isEmpty()) homeMessage(player, "empty", "");
+                    else homeMessage(player, "list", String.join(", ", homes));
+                } else if (args.length == 1) handleHome(player, plugin.homeManager().teleport(player, args[0]), "teleport", "");
+                else homeMessage(player, "invalid", "");
+            }
+            case "delhome" -> {
+                if (!player.hasPermission("prime.navigation.home.delete")) { homeMessage(player, "no-permission", ""); return true; }
+                if (args.length != 1) { homeMessage(player, "invalid", ""); return true; }
+                handleHome(player, plugin.homeManager().delete(player, args[0]), "delete", args[0]);
+            }
+            case "homes" -> {
+                if (!player.hasPermission("prime.navigation.home.list")) { homeMessage(player, "no-permission", ""); return true; }
+                List<String> homes = plugin.homeManager().list(player);
+                if (homes.isEmpty()) homeMessage(player, "empty", "");
+                else homeMessage(player, "list", String.join(", ", homes));
+            }
+            case "setwarp" -> {
+                if (!player.hasPermission("prime.navigation.warp.set")) { warpMessage(player, "no-permission", ""); return true; }
+                if (args.length != 1) { warpMessage(player, "invalid", ""); return true; }
+                handleWarp(player, plugin.warpManager().set(player, args[0]), "set", args[0]);
+            }
+            case "warp" -> {
+                if (!player.hasPermission("prime.navigation.warp.teleport")) { warpMessage(player, "no-permission", ""); return true; }
+                if (args.length == 0) {
+                    List<String> warps = plugin.warpManager().list();
+                    if (warps.isEmpty()) warpMessage(player, "empty", "");
+                    else warpMessage(player, "list", String.join(", ", warps));
+                } else if (args.length == 1) handleWarp(player, plugin.warpManager().teleport(player, args[0]), "teleport", args[0]);
+                else warpMessage(player, "invalid", "");
+            }
+            case "warps" -> {
+                if (!player.hasPermission("prime.navigation.warp.list")) { warpMessage(player, "no-permission", ""); return true; }
+                List<String> warps = plugin.warpManager().list();
+                if (warps.isEmpty()) warpMessage(player, "empty", "");
+                else warpMessage(player, "list", String.join(", ", warps));
+            }
+            case "delwarp" -> {
+                if (!player.hasPermission("prime.navigation.warp.delete")) { warpMessage(player, "no-permission", ""); return true; }
+                if (args.length != 1) { warpMessage(player, "invalid", ""); return true; }
+                handleWarp(player, plugin.warpManager().delete(args[0]), "delete", args[0]);
+            }
+            default -> { return false; }
+        }
+        return true;
     }
-    private void done(Player p,HomeManager.Result r,String success,String n){switch(r){case SUCCESS->msg(p,success,n);case INVALID->msg(p,"invalid","");case LIMIT->msg(p,"limit","");case NOT_FOUND->msg(p,"not-found","");case WORLD->msg(p,"world","");case UNSAFE->msg(p,"unsafe","");case ERROR->msg(p,"error","");}}
-    @Override public List<String> onTabComplete(CommandSender s,Command c,String a,String[] args){
-        if(!(s instanceof Player p)||args.length!=1||Bukkit.getPluginManager().isPluginEnabled("P-NAVIGATION"))return List.of();
-        String cmd=c.getName().toLowerCase(Locale.ROOT); if(cmd.equals("sethome"))return List.of("home").stream().filter(v->v.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
-        if(cmd.equals("home")||cmd.equals("delhome"))return plugin.homeManager().list(p).stream().filter(v->v.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();return List.of();
+
+    private void handleHome(Player player, HomeManager.Result result, String success, String name) {
+        switch (result) {
+            case SUCCESS -> homeMessage(player, success, name);
+            case INVALID -> homeMessage(player, "invalid", "");
+            case LIMIT -> homeMessage(player, "limit", "");
+            case NOT_FOUND -> homeMessage(player, "not-found", "");
+            case WORLD -> homeMessage(player, "world", "");
+            case UNSAFE -> homeMessage(player, "unsafe", "");
+            case ERROR -> homeMessage(player, "error", "");
+        }
+    }
+
+    private void handleWarp(Player player, WarpManager.Result result, String success, String name) {
+        switch (result) {
+            case SUCCESS -> warpMessage(player, success, name);
+            case INVALID -> warpMessage(player, "invalid", "");
+            case NOT_FOUND -> warpMessage(player, "not-found", "");
+            case WORLD -> warpMessage(player, "world", "");
+            case UNSAFE -> warpMessage(player, "unsafe", "");
+            case ERROR -> warpMessage(player, "error", "");
+        }
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!(sender instanceof Player player) || args.length != 1
+                || Bukkit.getPluginManager().isPluginEnabled("P-NAVIGATION")) return List.of();
+        String cmd = command.getName().toLowerCase(Locale.ROOT);
+        String prefix = args[0].toLowerCase(Locale.ROOT);
+        if (cmd.equals("sethome")) return List.of("home").stream().filter(s -> s.startsWith(prefix)).toList();
+        if (cmd.equals("home") || cmd.equals("delhome")) {
+            return plugin.homeManager().list(player).stream().filter(s -> s.startsWith(prefix)).toList();
+        }
+        if (cmd.equals("warp") || cmd.equals("delwarp")) {
+            return plugin.warpManager().list().stream().filter(s -> s.startsWith(prefix)).toList();
+        }
+        return List.of();
     }
 }
