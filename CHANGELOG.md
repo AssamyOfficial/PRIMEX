@@ -1,3 +1,18 @@
+## [1.1.4] — Built-in warps module
+
+### Added
+- Added public server warps: `/setwarp`, `/warp`, `/warps`, and `/delwarp`.
+- Added persistent global warp storage in `plugins/PrimeX/warps.yml`.
+- Added safe-destination validation, warp permissions, and tab completion.
+- PrimeX delegates home and warp commands to PNAV (P-NAVIGATION) when that provider is installed; its own implementation remains the standalone fallback.
+
+### Improved
+- Added warp commands to the PrimeX help output and documented the new module.
+
+### Compatibility
+- PrimeAPI and PNAV remain optional.
+- Java 21, Paper API 1.20.6 baseline; Folia behavior requires live testing.
+
 ## [1.1.3] — Plugin metadata hotfix
 
 ### Fixed
