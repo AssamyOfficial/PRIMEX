@@ -56,10 +56,6 @@ public final class NavigationCommand implements CommandExecutor, TabCompleter {
     }
 
     private boolean handleApiCommand(Player player, String cmd, String[] args) {
-        boolean homeCommand = cmd.equals("sethome") || cmd.equals("home")
-                || cmd.equals("delhome") || cmd.equals("homes");
-        String entryType = homeCommand ? "HOME" : "WARP";
-
         if ((cmd.equals("home") || cmd.equals("homes")) && args.length == 0) {
             if (!player.hasPermission("prime.navigation.home.list")) {
                 homeMessage(player, "no-permission", "");
@@ -264,11 +260,11 @@ public final class NavigationCommand implements CommandExecutor, TabCompleter {
         if (plugin.navigationBridge().isAvailable()) {
             String type = (cmd.equals("sethome") || cmd.equals("home") || cmd.equals("delhome"))
                     ? "HOME" : "WARP";
-            if (cmd.equals("home") || cmd.equals("delhome")) {
-                return plugin.navigationBridge().entries(player, type).stream()
-                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
+            if (cmd.equals("sethome")) {
+                return List.of("home").stream()
+                        .filter(name -> name.startsWith(prefix)).toList();
             }
-            if (cmd.equals("warp") || cmd.equals("delwarp")) {
+            if (cmd.equals("setwarp") || cmd.equals("warp") || cmd.equals("delwarp")) {
                 return plugin.navigationBridge().entries(player, type).stream()
                         .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix)).toList();
             }
